@@ -11,3 +11,5 @@ run-dev/
 logs/
 local.properties
 /mods/
+/dist/
+/.curse-*.json

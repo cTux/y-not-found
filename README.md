@@ -106,3 +106,25 @@ To reuse the path, put `packMods=C:/path/to/mods` in an untracked `local.propert
 The installable JAR goes to `build/libs/`. The build runs tests, compiles both example add-ons and checks that the public API matches the classes shipped in the mod.
 
 [MIT license](LICENSE)
+
+### Build and publish a release
+
+Use Java 21 and Python 3.10 or newer. To reproduce CI without a local pack, run
+`./scripts/build-all-versions.ps1 -UsePinnedPack` or
+`bash scripts/build-all-versions.sh --use-pinned-pack`. The build checks each
+download against [the pinned checksums](scripts/pack-mods.json), runs Gradle
+verification and stages the installable JAR in `dist/`. Keep API JARs out of the mods folder.
+
+1. Write `releases/<modVersion>.md` using [1.0.0](releases/1.0.0.md) as a template.
+   Commit and push to main. Check the Build workflow.
+2. Preview with `./scripts/deploy-changed.ps1 -Deploy -DryRun`. Without either
+   switch the script only builds changed inputs. It uses the local pack when configured.
+3. Authenticate GitHub CLI, set `CURSEFORGE_TOKEN` and run
+   `./scripts/deploy-changed.ps1 -Deploy` from a clean checkout of the published commit.
+   Bash accepts `bash scripts/deploy-changed.sh --deploy` and `--dry-run`.
+
+The [release matrix](scripts/release-matrix.json) targets CurseForge and GitHub.
+After uploading, the script commits the release state and next patch version to main.
+If GitHub creation fails after CurseForge accepts the file, keep the local
+`.curse-<version>.json` receipt and retry from the same commit. If the tag already
+exists, inspect both destinations and finish any pending state push before retrying.

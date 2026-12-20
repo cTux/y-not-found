@@ -197,3 +197,16 @@ def compileExamples = tasks.register('compileApiExamples', JavaCompile) {
 check.dependsOn compileExamples
 
 apply from: 'gradle/api-check.gradle'
+
+tasks.withType(Jar).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+
+tasks.register('distMod', Sync) {
+    group = 'build'
+    description = 'Verify the mod and stage only the installable JAR.'
+    dependsOn tasks.named('build')
+    from tasks.named('jar').flatMap { it.archiveFile }
+    into layout.projectDirectory.dir('dist')
+}
