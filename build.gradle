@@ -1,0 +1,199 @@
+plugins {
+    id 'net.neoforged.moddev' version '2.0.141'
+}
+
+group = 'dev.ctux'
+version = modVersion
+base { archivesName = 'y-not-found-1.21.1-NeoForge' }
+java { toolchain.languageVersion = JavaLanguageVersion.of(21) }
+
+// Compile the public surface with Minecraft and NeoForge alone.
+sourceSets {
+    api {}
+    main {
+        compileClasspath += sourceSets.api.output
+        runtimeClasspath += sourceSets.api.output
+    }
+}
+jar { from sourceSets.api.output }
+
+neoForge {
+    version = '21.1.268'
+    addModdingDependenciesTo sourceSets.api
+    runs {
+        server {
+            server()
+            programArgument '--nogui'
+            gameDirectory = project.file('run-dev')
+        }
+    }
+    mods {
+        ynotfound {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.api
+        }
+    }
+}
+
+repositories {
+    maven {
+        url = 'https://maven.blamejared.com'
+        content { includeGroup 'mezz.jei' }
+    }
+    maven {
+        url = 'https://maven.shedaniel.me'
+        content { includeGroup 'me.shedaniel' }
+    }
+    maven {
+        url = 'https://maven.terraformersmc.com/releases'
+        content { includeGroup 'dev.emi' }
+    }
+    mavenCentral()
+    exclusiveContent {
+        forRepository { mavenCentral() }
+        filter { includeModule 'io.github.llamalad7', 'mixinextras-neoforge' }
+    }
+}
+dependencies {
+    def local = new Properties()
+    if (file('local.properties').isFile()) {
+        file('local.properties').withInputStream { local.load(it) }
+    }
+    def packMods = providers.gradleProperty('packMods').getOrElse(local.getProperty('packMods', 'mods'))
+    testRuntimeOnly files("${packMods}/embersteamsandclaims-neoforge-1.21.1-2.0.0.jar")
+    // Viewer APIs are only needed to compile and test the client adapters.
+    ['dev.emi:emi-neoforge:1.1.24+1.21.1',
+     'mezz.jei:jei-1.21.1-neoforge:19.64.0.454',
+     'me.shedaniel:RoughlyEnoughItems-neoforge:16.0.799'].each { viewer ->
+        compileOnly(viewer) { transitive = false }
+        testRuntimeOnly(viewer) { transitive = false }
+    }
+    def reiLibraries = files("${packMods}/architectury-13.0.12-neoforge.jar",
+                             "${packMods}/cloth-config-15.0.166-neoforge.jar")
+    compileOnly reiLibraries
+    testRuntimeOnly reiLibraries
+    compileOnly files("${packMods}/EnderStorage-1.21.1-2.13.0.191.jar",
+                      "${packMods}/CodeChickenLib-1.21.1-4.6.1.529.jar",
+                      "${packMods}/bankstorage-1.7.0+1.21.jar",
+                      "${packMods}/tankstorage-1.1.2-1.21.jar",
+                      "${packMods}/travelertoolbelt-neoforge-1.21.1-1.0.6.jar")
+    def quivers = files("${packMods}/supplementaries-1.21.1-4.1.6-neoforge.jar")
+    compileOnly quivers
+    testRuntimeOnly quivers
+    def kitchen = files("${packMods}/balm-neoforge-1.21.1-21.0.68.jar",
+                        "${packMods}/cookingforblockheads-neoforge-1.21.1-21.1.26.jar")
+    compileOnly kitchen
+    testRuntimeOnly kitchen
+    compileOnly files("${packMods}/embersteamsandclaims-neoforge-1.21.1-2.0.0.jar",
+                      "${packMods}/appliedenergistics2-19.2.20.jar",
+                      "${packMods}/sophisticatedstorage-1.21.1-1.6.28.2278.jar",
+                      "${packMods}/sophisticatedcore-1.21.1-1.5.49.2524.jar",
+                      "${packMods}/sophisticatedbackpacks-1.21.1-3.26.27.2292.jar",
+                      "${packMods}/curios-neoforge-9.6.1-1.21.1.jar",
+                      "${packMods}/Modern-Industrialization-2.5.14.jar")
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.10.2'
+}
+test { useJUnitPlatform() }
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+processResources {
+    def props = [mod_id: 'ynotfound', mod_version: project.version, mod_name: 'Y Not Found',
+        mod_authors: 'cTux', mod_license: 'MIT', loader_version_range: '[4,)',
+        neoforge_version_range: '[21.1.1,21.2)',
+        mod_description: 'Press Y over an item or fluid to search your party inventories and claims.']
+    inputs.properties props
+    filesMatching('META-INF/neoforge.mods.toml') { expand props }
+}
+
+sourceSets.test.compileClasspath += sourceSets.main.compileClasspath
+sourceSets.test.runtimeClasspath += sourceSets.main.runtimeClasspath
+
+// Keep each viewer isolated so a stray reference cannot hide behind another viewer.
+['none', 'emi', 'jei', 'rei'].each { viewer ->
+    def smoke = tasks.register("smoke_${viewer}", Test) {
+        useJUnitPlatform()
+        testClassesDirs = sourceSets.test.output.classesDirs
+        classpath = sourceSets.test.runtimeClasspath.filter { file ->
+            def name = file.name.toLowerCase(Locale.ROOT)
+            if (name.startsWith('emi-')) return viewer == 'emi'
+            if (name.startsWith('jei-')) return viewer == 'jei'
+            if (name.startsWith('roughlyenoughitems-') || name.startsWith('cloth-config-')
+                    || name.startsWith('architectury-')) return viewer == 'rei'
+            true
+        }
+        systemProperty 'viewer', viewer
+        include '**/ViewerClasspathTest.class'
+    }
+    check.dependsOn smoke
+}
+
+// Only compile against provider APIs. No claims mod is shipped or installed at runtime.
+def claimApis = [
+    'ftb-chunks': 'dev.ftb.mods:ftb-chunks-neoforge:2101.1.25',
+    'ftb-teams': 'dev.ftb.mods:ftb-teams-neoforge:2101.1.12',
+    'open-parties-and-claims': 'maven.modrinth:gF3BGWvG:ZekDWLzZ',
+    'odyssey-claims': 'maven.modrinth:fEWKxVzh:iYirRzFI',
+    'flan': 'maven.modrinth:Si383TIH:LBSl6w7X',
+    'elements-claims': 'curse.maven:elements-claims-1749285:9217861',
+    'rysclaims': 'curse.maven:rysclaims-1828114:9968448',
+    'holdfast-factions': 'curse.maven:holdfast-factions-1587485:9084289'
+]
+repositories {
+    ['dev.ftb.mods': 'https://maven.ftb.dev/releases',
+     'maven.modrinth': 'https://api.modrinth.com/maven',
+     'curse.maven': 'https://cursemaven.com'].each { groupName, baseUrl ->
+        exclusiveContent {
+            forRepository { maven { url = baseUrl; metadataSources { artifact() } } }
+            filter { includeGroup groupName }
+        }
+    }
+}
+dependencies {
+    compileOnly('dev.ftb.mods:ftb-library-neoforge:2101.1.41') { transitive = false }
+    claimApis.each { name, coordinate ->
+        if (project.hasProperty('claimApiDir')) compileOnly files("${project.claimApiDir}/${name}.jar")
+        else compileOnly(coordinate) { transitive = false }
+    }
+}
+
+def storageSmoke = tasks.register("smoke_storage_none", Test) {
+    useJUnitPlatform()
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath.filter { file ->
+        !file.name.toLowerCase(Locale.ROOT).matches('(supplementaries|balm|cookingforblockheads|embersteamsandclaims|curios|sophisticated.*|appliedenergistics2|modern-industrialization)-.*')
+    }
+    systemProperty 'storage.none', 'true'
+    classpath = classpath.filter { file ->
+        !file.name.toLowerCase(Locale.ROOT).matches('(emi|jei|roughlyenoughitems|cloth-config|architectury)-.*')
+    }
+    systemProperty 'viewer', 'none'
+    include '**/IntegrationsTest.class', '**/SourcesTest.class', '**/AccessTest.class', '**/ViewerClasspathTest.class'
+}
+check.dependsOn storageSmoke
+
+// Exercise real claim data in unit tests without exposing provider jars to the isolated smoke tests.
+test { classpath += sourceSets.main.compileClasspath }
+
+// A compile-only artifact for add-ons. Keep it separate from installable mods.
+def apiJar = tasks.register('apiJar', Jar) {
+    archiveClassifier = 'api'
+    destinationDirectory = layout.buildDirectory.dir('api')
+    from sourceSets.api.output
+}
+def apiSourcesJar = tasks.register('apiSourcesJar', Jar) {
+    archiveClassifier = 'api-sources'
+    destinationDirectory = layout.buildDirectory.dir('api')
+    from sourceSets.api.allJava
+}
+assemble.dependsOn apiJar, apiSourcesJar
+
+// External consumers must be able to compile without any implementation classes.
+def compileExamples = tasks.register('compileApiExamples', JavaCompile) {
+    source fileTree('examples') { include '**/*.java' }
+    classpath = files(apiJar) + sourceSets.api.compileClasspath
+    destinationDirectory = layout.buildDirectory.dir('classes/examples')
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+check.dependsOn compileExamples
+
+apply from: 'gradle/api-check.gradle'

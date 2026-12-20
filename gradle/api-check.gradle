@@ -1,0 +1,80 @@
+// Compare declarations per class so reordering methods and adding helpers are harmless.
+def signatures = { List<String> lines ->
+    def classes = [:]
+    def current
+    lines.each { line ->
+        if (line.startsWith('public ')) {
+            current = new TreeSet<String>()
+            classes[line] = current
+        } else if (line.startsWith('  public ')) {
+            current.add(line.trim())
+        }
+    }
+    classes
+}
+
+def library = tasks.named('apiJar', Jar).flatMap { it.archiveFile }
+def runtimeMod = tasks.named('jar', Jar).flatMap { it.archiveFile }
+def baseline = layout.projectDirectory.file('gradle/api-1.0.0.txt')
+def jdk = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(21) }
+def runTool = providers
+
+def compatibility = tasks.register('checkApiCompatibility') {
+    group = 'verification'
+    description = 'Checks public declarations against the 1.0.0 add-on API.'
+    inputs.files(library, baseline)
+    doLast {
+        def jarFile = library.get().asFile
+        def names = new java.util.jar.JarFile(jarFile).withCloseable { jar ->
+            jar.entries().findAll { it.name.endsWith('.class') }
+                .collect { it.name.dropRight(6).replace('/', '.') }.sort()
+        }
+        def tool = jdk.get().executablePath.asFile.toPath().resolveSibling(
+            System.getProperty('os.name').startsWith('Windows') ? 'javap.exe' : 'javap')
+        def output = runTool.exec {
+            commandLine tool.toString(), '-public', '-constants', '-classpath', jarFile.absolutePath
+            args names
+        }.standardOutput.asText.get()
+        def expected = signatures(baseline.asFile.readLines('UTF-8'))
+        def actual = signatures(output.readLines())
+        if (!expected || !actual) throw new GradleException('Missing public API declarations')
+        def errors = []
+        expected.each { type, members ->
+            if (!actual.containsKey(type)) {
+                errors.add("Missing or changed type: $type")
+            } else {
+                (members - actual[type]).each { errors.add("Missing or changed in $type $it") }
+                (actual[type] - members).findAll { it.startsWith('public abstract ') }.each {
+                    errors.add("New obligation for existing implementors in $type $it")
+                }
+            }
+        }
+        if (errors) throw new GradleException(errors.join(System.lineSeparator()))
+    }
+}
+
+def packaging = tasks.register('checkApiPackaging') {
+    group = 'verification'
+    description = 'Checks that the mod embeds the exact API classes and no example add-ons.'
+    inputs.files(library, runtimeMod)
+    doLast {
+        new java.util.jar.JarFile(library.get().asFile).withCloseable { api ->
+            new java.util.jar.JarFile(runtimeMod.get().asFile).withCloseable { mod ->
+                def classes = { jar -> jar.entries().collect { it.name }.findAll { it.endsWith('.class') } }
+                def installed = classes(mod)
+                def published = classes(api)
+                if (installed.any { it.startsWith('example/') })
+                    throw new GradleException('Example add-on in runtime JAR')
+                if (published.sort() != installed.findAll { it.startsWith('dev/ctux/ynotfound/api/') }.sort())
+                    throw new GradleException('Different API class lists in library and runtime JARs')
+                published.each { name ->
+                    if (!Arrays.equals(api.getInputStream(api.getEntry(name)).bytes,
+                                       mod.getInputStream(mod.getEntry(name)).bytes))
+                        throw new GradleException("API bytecode mismatch: $name")
+                }
+            }
+        }
+    }
+}
+
+tasks.named('check') { dependsOn compatibility, packaging }
