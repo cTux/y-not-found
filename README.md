@@ -1,0 +1,108 @@
+# Y Not Found
+
+Hover over an item or fluid and press **Y** to find it in your inventory, your team's bags, or storage in claims you can access. Click a result in chat to mark the spot with a red beam. Only you see your results and beams.
+
+[For players](#for-players) · [For server owners](#for-server-owners) · [For add-on developers](#for-add-on-developers) · [Supported mods](SUPPORTED_MODS.md)
+
+## For players
+
+### Find an item
+
+1. Install the same Y Not Found mod JAR on the client and server. The mod targets Minecraft 1.21.1, NeoForge 21.1 and Java 21. You can search your own inventory without a party or a recipe viewer.
+2. Hover over a slot, an item tooltip, or an ingredient in EMI, JEI or REI. Press **Y**. For a cycling recipe, the search uses the ingredient currently on screen.
+3. Open chat and click an **underlined coordinate** or **player name**. A pulsing red beam shines through walls for 15 seconds. Click again to refresh it or click another result to mark both spots.
+
+If the result is in another dimension, travel there and click again. A player link marks where they stood when the search ran. If they move, search again.
+
+### Read the results
+
+Suppose you search for a Clay Bucket and see these lines in chat.
+
+```text
+Clay Bucket — 38 stored, 10 placed
+• barrel minecraft:overworld -460, 63, -307 ×23
+• barrel minecraft:overworld -460, 63, -308 ×6
+• barrel minecraft:overworld -466, 63, -314 ×5
+• cTux (inventory) ×4
+```
+
+The barrels hold 34 buckets and cTux carries four. Click **cTux** to find the player, or click a barrel's coordinates to find that barrel. The 10 placed blocks are counted separately.
+
+| Chat result | What it means |
+| --- | --- |
+| Stored | Items in accessible inventories. Hover a fluid ingredient to count millibuckets (mB). Hover a bucket item to count buckets. |
+| Placed | Matching blocks in the world, including naturally generated ones. Fluid searches skip these. |
+| Last seen | An older count from an unloaded claim or an offline player. It has no beam and adds nothing to the live total. Fluid searches skip offline players. |
+| Checked | How many claims and inventories the search covered. Unloaded chunks stay unloaded. A busy server may return partial results. |
+
+Chat lists up to six live locations and three historical matches. You can search again after two seconds. See [supported inventories](INVENTORIES.md) for storage details.
+
+**If Y does nothing**, check **Controls → Key Binds → Inventory → Search party inventories**. Move focus out of the viewer's search field. Custom screens need a supported slot, tooltip or hover provider. If you also use Ask ChatGPT, use version 0.7.5 or later to avoid a key conflict.
+
+## For server owners
+
+The server decides which claims and inventories each player may search. See [claims and team permissions](CLAIMS.md) and the [default server configuration](ynotfound-server.example.toml). NeoForge creates `ynotfound-server.toml` for each world.
+
+- **Party sharing is on by default.** With a supported team provider, matching inventory and equipment results reveal the player's position at search time. Set `players.partyInventories = false` or `Y_NOT_FOUND_SHARE_INVENTORIES=false` to restrict personal searches to the requester and disable logout snapshots. The older `ASK_CHAT_GPT_SHARE_INVENTORIES` variable applies when the new variable is unset.
+- **Storage sources are configurable.** Generic mod readers, Ender chests, EnderStorage, Dank Storage and QIO are off by default. Recipe viewers are optional on clients and unnecessary on the server.
+- **History lasts up to 24 hours.** The overworld's `data/ynotfound_stock.dat` holds up to 4,096 records. These can include player names, UUIDs, team and claim identifiers, item IDs, quantities and timestamps. Expired records are ignored and pruned on load or save.
+
+Searches share a budget of 64 steps or about 1.5 ms per server tick, whichever comes first. Each search has a 15-second deadline. Moving items during a scan can affect counts. Clicking a beam link runs locally without requesting chunks or another search.
+
+## For add-on developers
+
+Use the [public API](src/api/java/dev/ctux/ynotfound/api) to add support for your mod. Check [built-in integrations](SUPPORTED_MODS.md) first. Duplicate readers are rejected.
+
+### 1. Build the API with Java 21
+
+From this repository, run the following command. On Linux or macOS, use `./gradlew` in place of `.\gradlew.bat`.
+
+```powershell
+.\gradlew.bat apiJar apiSourcesJar compileApiExamples checkApiCompatibility
+```
+
+This works without a modpack. Copy the `-api.jar` from `build/api/` into your add-on's `libs/` folder. Attach the matching `-api-sources.jar` in your IDE. In your add-on's `build.gradle`, add the API to the compile classpath.
+
+```groovy
+dependencies {
+    compileOnly files('libs/y-not-found-1.21.1-NeoForge-1.0.0-api.jar')
+}
+```
+
+Install the full mod on the client and server for testing. Keep the API JAR out of your published JAR and the mods folder. For optional support, isolate the integration in a separate class and call its installer from your mod constructor only when `ModList.get().isLoaded("ynotfound")` is true.
+
+### 2. Register the hook you need
+
+| Your mod provides | Hook | Working example |
+| --- | --- | --- |
+| Claims, teams or a shared stash | `claims` and `ClaimAccess` | [SearchAddon.java](examples/SearchAddon.java) |
+| A storage block, bag or equipment slot | `block`, `portableItem` or `equipment` | [SearchAddon.java](examples/SearchAddon.java) |
+| A recipe screen or custom ingredient widget | `RegisterHoverProvidersEvent` on the physical client | [ViewerAddon.java](examples/ViewerAddon.java) |
+
+For example, this listener lets a crate expose the slots the requester can inspect. Replace the block ID and `Crate` interface with your own. The [server example](examples/SearchAddon.java) includes the imports and interface.
+
+```java
+NeoForge.EVENT_BUS.addListener((RegisterSearchIntegrationsEvent event) -> {
+    event.registrar().block(ResourceLocation.parse("examplecrates:crate"), (block, search) -> {
+        if (!(block instanceof Crate crate)) return 0;
+        var contents = crate.localContentsVisibleTo(search.requester());
+        return contents == null ? 0 : search.count(contents);
+    });
+});
+```
+
+Register synchronously when the event fires at server start. Check access before counting. Read only local contents, leave stacks unchanged and avoid loading chunks. Keep the search context inside the callback. See the [API guide](API.md) for claim checks, shared storage, fluid matching and client hover priority.
+
+### Build the full mod
+
+The full build needs the MI Lost Favor 0.5.20 dependency JARs listed in [build.gradle](build.gradle). Set the path to your pack's mods directory. Gradle resolves the recipe viewer libraries from Maven. REI also needs Architectury and Cloth Config from the pack.
+
+```powershell
+.\gradlew.bat build "-PpackMods=C:/path/to/mods"
+```
+
+To reuse the path, put `packMods=C:/path/to/mods` in an untracked `local.properties` file at the repository root. The command-line option takes priority. Without either setting, Gradle looks in `mods/`.
+
+The installable JAR goes to `build/libs/`. The build runs tests, compiles both example add-ons and checks that the public API matches the classes shipped in the mod.
+
+[MIT license](LICENSE)

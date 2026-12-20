@@ -1,0 +1,72 @@
+[players]
+inventory = true
+armor = true
+offhand = true
+curios = true
+enderChest = false
+partyInventories = true
+partyStash = true
+offlineInventories = true
+
+[vanilla]
+chests = true
+barrels = true
+shulkerBoxes = true
+bundles = true
+machines = true
+vehicles = true
+animals = true
+otherContainers = true
+
+[portable]
+sophisticatedBackpacks = true
+travelersBackpack = true
+bankStorage = true
+tankStorage = true
+toolBelts = true
+quivers = true
+containerComponents = true
+dankStorage = false
+
+[storage]
+sophisticatedStorage = true
+functionalStorage = true
+storageDrawers = true
+ironChests = true
+supplementaries = true
+immersiveEngineering = true
+farmersDelight = true
+cookingForBlockheads = true
+arsNouveau = true
+occultism = true
+rfToolsStorage = true
+botania = true
+
+[networks]
+appliedEnergistics2 = true
+megaCells = true
+refinedStorage = true
+tomsSimpleStorage = true
+enderStorage = false
+mekanismQIO = false
+
+[machines]
+modernIndustrialization = true
+mekanism = true
+create = true
+oritech = true
+industrialForegoing = true
+actuallyAdditions = true
+productiveBees = true
+integratedDynamics = true
+
+[advanced]
+extensionInventories = true
+nestedContainers = true
+fluidStorage = true
+genericContainers = false
+genericItemHandlers = false
+genericFluidHandlers = false
+historicalResults = true
+placedBlocks = true
+maxNestingDepth = 4

@@ -1,0 +1,70 @@
+public interface dev.ctux.ynotfound.api.ClaimAccess {
+  public abstract java.util.UUID id();
+  public abstract java.util.Collection<java.util.UUID> members();
+  public abstract boolean valid();
+  public default java.util.List<dev.ctux.ynotfound.api.ClaimAccess$Area> areas();
+  public default boolean allowed(dev.ctux.ynotfound.api.ClaimAccess$Area);
+  public default long stash(dev.ctux.ynotfound.api.InventorySearch);
+}
+public final class dev.ctux.ynotfound.api.ClaimAccess$Area extends java.lang.Record {
+  public dev.ctux.ynotfound.api.ClaimAccess$Area(net.minecraft.resources.ResourceLocation, net.minecraft.world.level.ChunkPos, long, java.lang.Object);
+  public net.minecraft.server.level.ServerLevel level(net.minecraft.server.level.ServerPlayer);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public net.minecraft.resources.ResourceLocation dimension();
+  public net.minecraft.world.level.ChunkPos pos();
+  public long time();
+  public java.lang.Object token();
+}
+public interface dev.ctux.ynotfound.api.ClaimAccess$Personal extends dev.ctux.ynotfound.api.ClaimAccess {
+  public abstract net.minecraft.server.level.ServerPlayer player();
+  public default java.util.UUID id();
+  public default java.util.Collection<java.util.UUID> members();
+  public default boolean valid();
+}
+public interface dev.ctux.ynotfound.api.ClaimAccess$Regional extends dev.ctux.ynotfound.api.ClaimAccess {
+  public abstract boolean contains(dev.ctux.ynotfound.api.ClaimAccess$Area, net.minecraft.core.BlockPos);
+}
+public final class dev.ctux.ynotfound.api.client.RegisterHoverProvidersEvent extends net.neoforged.bus.api.Event {
+  public dev.ctux.ynotfound.api.client.RegisterHoverProvidersEvent(dev.ctux.ynotfound.api.client.RegisterHoverProvidersEvent$Registrar);
+  public void register(net.minecraft.resources.ResourceLocation, java.util.function.Predicate<net.minecraft.client.gui.screens.Screen>, java.util.function.Function<net.minecraft.client.gui.screens.Screen, dev.ctux.ynotfound.api.client.RegisterHoverProvidersEvent$Target>);
+}
+public interface dev.ctux.ynotfound.api.client.RegisterHoverProvidersEvent$Registrar {
+  public abstract void register(net.minecraft.resources.ResourceLocation, java.util.function.Predicate<net.minecraft.client.gui.screens.Screen>, java.util.function.Function<net.minecraft.client.gui.screens.Screen, dev.ctux.ynotfound.api.client.RegisterHoverProvidersEvent$Target>);
+}
+public final class dev.ctux.ynotfound.api.client.RegisterHoverProvidersEvent$Target extends java.lang.Record {
+  public dev.ctux.ynotfound.api.client.RegisterHoverProvidersEvent$Target(net.minecraft.world.item.Item, net.minecraft.world.level.material.Fluid);
+  public static dev.ctux.ynotfound.api.client.RegisterHoverProvidersEvent$Target of(net.minecraft.world.item.Item);
+  public static dev.ctux.ynotfound.api.client.RegisterHoverProvidersEvent$Target of(net.minecraft.world.level.material.Fluid);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public net.minecraft.world.item.Item item();
+  public net.minecraft.world.level.material.Fluid fluid();
+}
+public interface dev.ctux.ynotfound.api.InventorySearch {
+  public abstract java.util.UUID requester();
+  public abstract net.minecraft.world.item.Item item();
+  public abstract net.minecraft.world.level.material.Fluid fluid();
+  public abstract long count(net.minecraft.world.item.ItemStack);
+  public abstract long count(net.minecraft.world.Container);
+  public abstract long count(net.neoforged.neoforge.items.IItemHandler);
+  public abstract long count(net.neoforged.neoforge.fluids.capability.IFluidHandler);
+  public abstract boolean first(java.lang.String, java.util.UUID);
+}
+public final class dev.ctux.ynotfound.api.RegisterSearchIntegrationsEvent extends net.neoforged.bus.api.Event {
+  public dev.ctux.ynotfound.api.RegisterSearchIntegrationsEvent(dev.ctux.ynotfound.api.RegisterSearchIntegrationsEvent$Registrar);
+  public dev.ctux.ynotfound.api.RegisterSearchIntegrationsEvent$Registrar registrar();
+}
+public interface dev.ctux.ynotfound.api.RegisterSearchIntegrationsEvent$Reader<T> {
+  public abstract long count(T, dev.ctux.ynotfound.api.InventorySearch);
+}
+public interface dev.ctux.ynotfound.api.RegisterSearchIntegrationsEvent$Registrar {
+  public abstract void claims(java.lang.String, java.util.function.Function<net.minecraft.server.level.ServerPlayer, dev.ctux.ynotfound.api.ClaimAccess>);
+  public abstract void blocks(java.lang.String, dev.ctux.ynotfound.api.RegisterSearchIntegrationsEvent$Reader<net.minecraft.world.level.block.entity.BlockEntity>);
+  public abstract void block(net.minecraft.resources.ResourceLocation, dev.ctux.ynotfound.api.RegisterSearchIntegrationsEvent$Reader<net.minecraft.world.level.block.entity.BlockEntity>);
+  public abstract void portable(java.lang.String, dev.ctux.ynotfound.api.RegisterSearchIntegrationsEvent$Reader<net.minecraft.world.item.ItemStack>);
+  public abstract void portableItem(net.minecraft.resources.ResourceLocation, dev.ctux.ynotfound.api.RegisterSearchIntegrationsEvent$Reader<net.minecraft.world.item.ItemStack>);
+  public abstract void equipment(net.minecraft.resources.ResourceLocation, dev.ctux.ynotfound.api.RegisterSearchIntegrationsEvent$Reader<net.minecraft.server.level.ServerPlayer>);
+}

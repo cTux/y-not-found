@@ -1,0 +1,13 @@
+.gradle/
+.vscode/
+build/
+**/build/
+run/
+**/run/
+run-dev/
+.idea/
+.env
+*.log
+logs/
+local.properties
+/mods/
