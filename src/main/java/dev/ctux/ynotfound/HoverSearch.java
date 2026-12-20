@@ -81,6 +81,7 @@ public final class HoverSearch {
         });
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, this::press);
         NeoForge.EVENT_BUS.addListener((ScreenEvent.KeyReleased.Pre event) -> {
+            // The modifier may already be up when the base key is released.
             if (search.matches(event.getKeyCode(), event.getScanCode())) held = false;
         });
         NeoForge.EVENT_BUS.addListener((ScreenEvent.Opening event) -> {
@@ -93,8 +94,12 @@ public final class HoverSearch {
         });
     }
 
+    static boolean matchesPress(KeyMapping mapping, int keyCode, int scanCode) {
+        return mapping.isActiveAndMatches(InputConstants.getKey(keyCode, scanCode));
+    }
+
     private void press(ScreenEvent.KeyPressed.Pre event) {
-        if (!search.matches(event.getKeyCode(), event.getScanCode())) return;
+        if (!matchesPress(search, event.getKeyCode(), event.getScanCode())) return;
         var connection = Minecraft.getInstance().getConnection();
         if (connection == null) return;
         Screen screen = event.getScreen();
