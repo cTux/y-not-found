@@ -42,6 +42,11 @@ pack metadata so the client can load the mod resources without warnings.
 Fabric 26.4.1 reads the hovered widget and unwraps its slot. Earlier Fabric
 versions read the hovered slot field directly.
 
+On Forge 1.7.10 and 1.12.2, authorize the command only for a real server player
+and search that sender's inventory. The vanilla permission-level check alone
+rejects non-operators on dedicated servers. Console and proxy senders cannot
+select another player.
+
 ## Development rules
 
 Follow [AGENTS.md](../AGENTS.md). The table order is the port and verification order. Keep the following requirements in every change.

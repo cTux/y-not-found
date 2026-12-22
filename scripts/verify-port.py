@@ -70,6 +70,10 @@ def verify(target):
                 if value not in text:
                     raise ValueError(f"Missing {value} in {path}")
         else:
+            command = jar.read(package + "ForgePort$1.class")
+            permission = b"func_71519_b" if mc == "1.7.10" else b"func_184882_a"
+            if permission not in command or b"EntityPlayerMP" not in command:
+                raise ValueError(f"Missing server player permission check in {path}")
             data = jar.read(package + "ForgePort.class")
             if not all(value.encode() in data for value in ("ynotfound", version, mc)):
                 raise ValueError(f"Incorrect legacy metadata in {path}")
