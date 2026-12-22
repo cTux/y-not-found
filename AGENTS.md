@@ -8,4 +8,5 @@
 - Authorize searches on the server. Never load chunks, reveal other players' inventories without permission, open locked containers or generate loot. Fall back to personal inventory when access is uncertain.
 - Produce separate versioned, loader-specific JARs. Verify production mappings, metadata, configuration, automated tests and client/server behavior before marking a port supported. Keep unverified targets out of publishing. Update CI and deployment alongside supported targets.
 - Show live storage as [Name]: amount with localized block or entity names. Keep dimensions and coordinates in hover text and beam commands. Preserve distinct locations and mobile entities.
+- Show online player matches as [Name]: amount with the source in the tooltip and a beam at the sampled position. Never link offline history.
 - Track the port order, verification and limitations in [ports/README.md](ports/README.md).
