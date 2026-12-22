@@ -34,7 +34,7 @@ class StockTest {
         for (boolean fluid : List.of(false, true)) {
             var result = new Stock.Result(fluid);
             var pos = new BlockPos.MutableBlockPos(-12, -40, 57);
-            result.record("tank example:moon", "example:moon", pos, 15, 0);
+            result.record("Tank", "example:moon", pos, 15, 0);
             pos.set(0, 0, 0);
             result.recordPlayer("Alex", "inventory", "minecraft:overworld", pos, 3);
             result.recordPlayer("Alex", "equipment", "minecraft:overworld", pos, 2);
@@ -53,7 +53,9 @@ class StockTest {
                 assertEquals("/ynotfound:locate minecraft:overworld 0 0 0", name.getStyle().getClickEvent().getValue());
             }
             var link = links.getFirst();
-            assertEquals("-12, -40, 57", link.getString());
+            assertEquals("[Tank]", link.getString());
+            assertTrue(message.getString().contains("[Tank]: 15" + (fluid ? " mB" : "")));
+            assertFalse(message.getString().contains("example:moon"));
             assertNotNull(link.getStyle().getHoverEvent());
             var click = link.getStyle().getClickEvent();
             assertEquals(net.minecraft.network.chat.ClickEvent.Action.RUN_COMMAND, click.getAction());
@@ -234,7 +236,7 @@ class StockTest {
         result.record("cell", 500, 0);
         result.remember("old", 3000, 1000);
         assertTrue(result.describe().startsWith("2250 mB stored"));
-        assertTrue(result.describe().contains("tank 1750 mB"));
+        assertTrue(result.describe().contains("[tank]: 1750 mB"));
         assertTrue(result.describe().contains("old 3000 mB"));
         assertFalse(result.describe().contains("placed"));
     }

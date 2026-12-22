@@ -7,24 +7,25 @@ import net.minecraft.network.chat.*;
 final class Stock {
     static final String LOCATE = "ynotfound:locate";
 
-    private record Source(String label, String dimension, BlockPos position, String playerName) {
+    private record Source(Component label, int entityId, String dimension, BlockPos position, String playerName) {
         void appendTo(MutableComponent out) {
             if (playerName != null) {
-                out.append(beamLink(playerName)).append(" (" + label + ")");
+                out.append(beamLink(Component.literal(playerName))).append(" (").append(label).append(")");
                 return;
             }
-            out.append(label);
-            if (position != null) out.append(" ").append(beamLink(position.toShortString()));
+            if (position == null) out.append("[").append(label).append("]");
+            else out.append(beamLink(label));
         }
 
-        private Component beamLink(String text) {
+        private Component beamLink(Component text) {
             String command = "/" + LOCATE + " " + dimension + " " + position.getX() + " "
                 + position.getY() + " " + position.getZ();
-            return Component.literal(text).withStyle(style -> style
+            var link = playerName == null ? Component.literal("[").append(text).append("]") : text.copy();
+            return link.withStyle(style -> style
                 .withColor(0x79DEFF).withUnderlined(true)
                 .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, command))
                 .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
-                    Component.translatable("ynotfound.show_beam"))));
+                    Component.translatable("ynotfound.show_beam").append("\n" + dimension + " " + position.toShortString()))));
         }
     }
 
@@ -54,13 +55,17 @@ final class Stock {
         }
 
         void record(String label, String dimension, BlockPos pos, long stored, int placed) {
+            record(Component.literal(label), 0, dimension, pos, stored, placed);
+        }
+
+        void record(Component label, int entityId, String dimension, BlockPos pos, long stored, int placed) {
             if (stored > 0 || placed > 0)
-                hits.put(new Source(label, dimension, pos == null ? null : pos.immutable(), null), new Hit(stored, placed));
+                hits.put(new Source(label, entityId, dimension, pos == null ? null : pos.immutable(), null), new Hit(stored, placed));
         }
 
         void recordPlayer(String name, String label, String dimension, BlockPos pos, long stored) {
             if (stored > 0)
-                hits.put(new Source(label, dimension, pos.immutable(), name), new Hit(stored, 0));
+                hits.put(new Source(Component.literal(label), 0, dimension, pos.immutable(), name), new Hit(stored, 0));
         }
 
         String describe() {
@@ -92,7 +97,8 @@ final class Stock {
             for (var entry : top) {
                 Hit hit = entry.getValue();
                 entry.getKey().appendTo(out.append("\n• "));
-                if (hit.stored > 0) out.append(quantity(hit.stored));
+                if (hit.stored > 0) out.append(entry.getKey().playerName != null ? quantity(hit.stored)
+                    : ": " + hit.stored + (fluid ? " mB" : ""));
                 if (hit.placed > 0) out.append(" (" + hit.placed + " placed)");
             }
             if (hits.size() > 6) out.append("\n+ " + (hits.size()-6) + " other locations");

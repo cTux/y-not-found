@@ -41,7 +41,7 @@ final class PlacedScan {
                     if (boundary != null && ++checks == 128 && offset < 4096) return false;
                 } else count++;
             }
-            if (count > 0) result.record(dimension + " near", dimension, first, 0, count);
+            if (count > 0) result.record("Placed", dimension, first, 0, count);
             section++;
             offset = count = 0;
             first = null;
