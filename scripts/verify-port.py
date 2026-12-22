@@ -87,7 +87,7 @@ if __name__ == "__main__":
     names = targets if bundle or not sys.argv[1:] else sys.argv[1:]
     artifacts = {name: verify(name) for name in names}
     if bundle:
-        output = root / "ports/build" / f"y-not-found-{version}-previews.zip"
+        output = root / "ports/build" / f"y-not-found-{version}-ports.zip"
         output.parent.mkdir(exist_ok=True)
         with ZipFile(output, "w") as archive:
             archive.write(root / "ports/README.md", "README.md")

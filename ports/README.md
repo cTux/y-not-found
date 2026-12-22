@@ -1,6 +1,6 @@
-# Compatibility previews
+# Minecraft and loader compatibility
 
-The main [1.21.1 NeoForge build](../README.md) keeps its world-specific TOML config, integrations and public API. The builds below are experimental. They have automated build, configuration and inventory checks. Client and dedicated server gameplay still need verification, including GT New Horizons.
+The main [1.21.1 NeoForge build](../README.md) keeps its world-specific TOML config, integrations and public API. The additional builds support the features listed below. Verification covers stock loaders with the listed dependencies. Modpacks such as GT New Horizons require separate testing.
 
 ## Install and use
 
@@ -27,7 +27,33 @@ Each target creates `config/ynotfound-<target>-server.properties` on the server 
 - On the three FTB targets, FTB Teams enables online party inventory searches by default. Set `players.partyInventories=false` to opt out server-wide. If ender chest search is enabled, it also applies to shared inventories. FTB Chunks searches permitted loaded claims instead of the nearby area. Disable this with `claims.ftbChunks=false`. Force personal searches with `Y_NOT_FOUND_CLAIMS=personal`.
 - Storage results are limited to six locations, 512 block entities and 512 claims per request. Locked containers and unopened loot are skipped.
 
-These previews lack fluid and placed-block searches, beams, history, nested storage, dedicated viewer adapters, the full add-on API and most mod integrations. The command is visible to server command logging. Use the original build for its full feature set.
+These additional builds lack fluid and placed-block searches, beams, history, nested storage, dedicated viewer adapters, the full add-on API and most mod integrations. The command is visible to server command logging. Use the original build for its full feature set.
+
+## Verification for 1.0.3
+
+The table above lists the tested Minecraft and loader pairs in port order.
+Tests used the distributable JARs in isolated Codex VM worlds and loopback
+servers. A separate test mod drove the in-game command and inventory key
+handler. The checks used simulated key events, including a tooltip render
+frame on Forge 1.7.10. No test mod ships in a release JAR.
+
+- Each dedicated server registered the command and preserved an edited
+  inventory setting across restart. A non-operator could search while the
+  disabled source remained hidden. Forge 1.7.10 and 1.12.2 needed explicit
+  player permission checks to pass this case.
+- Private worlds used a seven-diamond hotbar stack. Storage-capable ports
+  also used a barrel with eleven diamonds and a locked barrel with twelve.
+  The command and key returned the accessible count and omitted locked loot.
+- The three FTB targets were also tested with Architectury, FTB Library,
+  Teams and Chunks. An unclaimed barrel stayed hidden. After a local claim,
+  the search returned its 20 diamonds. A distant claimed chunk was unloaded
+  both before and after the request. See [ftb.gradle](ftb.gradle) for versions.
+
+Forge 1.20.1 (47.4.29) had intermittent login timeouts in the offline
+loopback setup. Dedicated sessions with and without FTB passed on Java 21
+after retries. Java 17 passed private-world and dedicated startup tests,
+but a full multiplayer session on Java 17 remains unconfirmed. The cause
+of the timeouts is unknown.
 
 ## Promotion checks
 
@@ -75,4 +101,4 @@ Use the ports wrapper with Java 25 for all Fabric versions and Forge 1.7.10. Gra
 python scripts/verify-port.py 1.7.10-forge
 ```
 
-After building all targets, run `python scripts/verify-port.py` to check the full set. Add `--bundle` to package the verified JARs with their own examples in separate folders under one ZIP. Exclude development JARs. Preview artifacts stay outside the production release directory.
+After building all targets, run `python scripts/verify-port.py` to check the full set. Add `--bundle` to package the verified JARs with their own examples in separate folders under one ZIP. Exclude development JARs. The optional ZIP is for local testing. Publish the individual JARs.
