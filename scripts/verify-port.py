@@ -49,7 +49,11 @@ def verify(target):
             mixin = json.loads(jar.read(info["mixins"][0]))
             if mixin["package"] != "dev.ctux.ynotfound.mixin" or mixin["client"] != ["SlotAccessor"]:
                 raise ValueError(f"Invalid mixin package in {path}")
-            jar.getinfo(package + "mixin/SlotAccessor.class")
+            accessor = jar.read(package + "mixin/SlotAccessor.class")
+            if mc == "26.4.1" and (b"getHoveredSlot" not in accessor or b"SlotWidget" not in accessor):
+                raise ValueError(f"Missing hovered widget reader in {path}")
+            if mc == "26.3" and b"hoveredSlot" not in accessor:
+                raise ValueError(f"Missing hovered slot field in {path}")
             if not mc.startswith("26.") and b"hoveredSlot" not in jar.read(mixin["refmap"]):
                 raise ValueError(f"Missing hover mappings in {path}")
         elif mc not in ("1.7.10", "1.12.2"):

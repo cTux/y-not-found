@@ -39,6 +39,9 @@ restart or command registration alone leaves the target in preview.
 Forge 1.16.5, 1.18.2, 1.19.2 and 1.20.1 must ship their matching resource
 pack metadata so the client can load the mod resources without warnings.
 
+Fabric 26.4.1 reads the hovered widget and unwraps its slot. Earlier Fabric
+versions read the hovered slot field directly.
+
 ## Development rules
 
 Follow [AGENTS.md](../AGENTS.md). The table order is the port and verification order. Keep the following requirements in every change.
