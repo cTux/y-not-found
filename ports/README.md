@@ -49,11 +49,27 @@ frame on Forge 1.7.10. No test mod ships in a release JAR.
   the search returned its 20 diamonds. A distant claimed chunk was unloaded
   both before and after the request. See [ftb.gradle](ftb.gradle) for versions.
 
-Forge 1.20.1 (47.4.29) had intermittent login timeouts in the offline
-loopback setup. Dedicated sessions with and without FTB passed on Java 21
-after retries. Java 17 passed private-world and dedicated startup tests,
-but a full multiplayer session on Java 17 remains unconfirmed. The cause
-of the timeouts is unknown.
+## Forge 1.20.1 multiplayer login
+
+In 1.0.3, joining a dedicated server sometimes timed out after 30 seconds.
+The same failure occurred on Forge 47.4.29 without Y Not Found. The client
+had automatic reads enabled but no read interest on its socket, with up to
+65,536 bytes waiting. A reconnect could hide the problem.
+
+Starting with 1.0.4 the Forge 1.20.1 client requests one read on the Netty
+event loop one second into login. Only do this for an active connection still
+in LOGIN with automatic reads enabled. Never change the timeout, force a paused
+connection to read, or reconnect automatically. Keep the access transformer for
+`ConnectScreen.connection` and its mapped field check specific to this port.
+
+Run `verifyLoginRead` as part of the port build. For a gameplay regression
+check in the Codex VM, use a dedicated loopback server and a non-operator
+client with the packaged JAR on both sides. Run Java 17 and 21 separately,
+each with and without the optional FTB mods in [ftb.gradle](ftb.gradle).
+Start five fresh client processes per combination. In each process join,
+run `/ynotfound minecraft:diamond`, disconnect and repeat. Require a search
+response on all 40 joins, including every first attempt. A successful retry
+does not count as a pass.
 
 ## Promotion checks
 
