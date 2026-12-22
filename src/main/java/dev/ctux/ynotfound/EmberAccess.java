@@ -12,7 +12,7 @@ import java.util.*;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.MinecraftServer;
 
-record EmberAccess(ServerPlayer player, MinecraftServer server, UUID id) implements ClaimAccess {
+record EmberAccess(ServerPlayer player, MinecraftServer server, UUID id) implements ClaimAccess, SearchCache.StashPermission {
     static EmberAccess find(ServerPlayer player) {
         var server = player.getServer();
         Team team = TeamStore.get(server).party(player.getUUID());
@@ -29,10 +29,12 @@ record EmberAccess(ServerPlayer player, MinecraftServer server, UUID id) impleme
         return claim != null && claim.equals(area.token())
             && permitted(TeamStore.get(server), Configs.rules(), player.getUUID(), id, claim);
     }
-    public long stash(dev.ctux.ynotfound.api.InventorySearch bags) {
+    public boolean canUseStash() {
         Team team = TeamStore.get(server).party(player.getUUID());
-        return Configs.rules().teams().stashRows() > 0 && team.can(player.getUUID(), Perm.STASH)
-            ? bags.count(StashStore.get(server).of(id)) : 0;
+        return Configs.rules().teams().stashRows() > 0 && team.can(player.getUUID(), Perm.STASH);
+    }
+    public long stash(dev.ctux.ynotfound.api.InventorySearch bags) {
+        return canUseStash() ? bags.count(StashStore.get(server).of(id)) : 0;
     }
 
     static boolean permitted(TeamStore teams, Rules rules, UUID player, UUID teamId, Claim claim) {

@@ -37,7 +37,7 @@ Hover over a barrel name to see its dimension and coordinates. The barrels hold 
 | Last seen | An older count from an unloaded claim or an offline player. It has no beam and adds nothing to the live total. Fluid searches skip offline players. |
 | Checked | How many claims and inventories the search covered. Unloaded chunks stay unloaded. A busy server may return partial results. |
 
-Chat lists up to six live locations and three historical matches. You can search again after two seconds. See [supported inventories](INVENTORIES.md) for storage details.
+Chat lists up to six live locations and three historical matches. You can search again after two seconds. For five seconds after a complete search, repeating it can reuse your results, including counts and player positions. The server checks permissions again. Regional and custom claim providers always run fresh searches. See [supported inventories](INVENTORIES.md) for storage details.
 
 **If Y does nothing**, check **Controls → Key Binds → Inventory → Search party inventories**. Move focus out of the viewer's search field. Custom screens need a supported slot, tooltip or hover provider. If you also use Ask ChatGPT, use version 0.7.5 or later to avoid a key conflict.
 

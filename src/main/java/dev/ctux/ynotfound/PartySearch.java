@@ -19,6 +19,7 @@ final class PartySearch {
     private final LastSeen history;
     private final SearchQueue searches = new SearchQueue();
 
+    private final SearchCache cache = new SearchCache();
     private final Integrations integrations;
     private final String configured = System.getenv("Y_NOT_FOUND_CLAIMS");
 
@@ -29,6 +30,7 @@ final class PartySearch {
     }
 
     void logout(ServerPlayer player) {
+        cache.logout(player.getUUID());
         var sources = Sources.current();
         if (!shareInventories(sources) || !sources.has(OFFLINE) || !sources.has(HISTORY)) return;
         var grant = integrations.resolve(player, configured);
@@ -45,6 +47,13 @@ final class PartySearch {
         Job job;
         try {
             job = new Job(player, integrations.resolve(player, configured), target, sources);
+            var key = cache.isEmpty() ? null : job.cacheKey();
+            var cached = key == null ? null : cache.get(key, job.access, Util.getMillis());
+            if (cached != null) {
+                searches.accepted(id, now);
+                replyTarget(player, "", target, cached);
+                return 1;
+            }
         } catch (LinkageError | RuntimeException failure) {
             System.getLogger("ynotfound").log(System.Logger.Level.WARNING, "Cannot enumerate claims", failure);
             reply(player, "Claims unavailable. Searching your inventory only.");
@@ -67,6 +76,7 @@ final class PartySearch {
     }
 
     void tick() {
+        cache.expire(Util.getMillis());
         searches.tick(System::nanoTime);
     }
 
@@ -77,7 +87,7 @@ final class PartySearch {
         final ClaimAccess access;
         final Sources sources;
         final String historyPrefix;
-        final boolean sharing;
+        final boolean sharing, cacheable;
         final SearchTarget target;
         final List<Area> claims;
         final Stock.Result result;
@@ -98,6 +108,8 @@ final class PartySearch {
             this.access = team.access();
             this.sources = sources;
             this.sharing = shareInventories(sources);
+            // Custom and regional providers may have additional position or stash checks.
+            this.cacheable = !team.provider().startsWith("api/") && !(access instanceof ClaimAccess.Regional);
             this.teamId = team.historyId();
             this.grantId = team.id();
             this.historyPrefix = sources.historyKey() + "/" + integrations.historyScope(player.getUUID(), sources)
@@ -106,6 +118,18 @@ final class PartySearch {
             this.bags = new Carried(target, sources, player.getUUID(), integrations);
             this.result = new Stock.Result(target.fluid() != null);
             this.claims = List.copyOf(access.areas());
+        }
+
+        SearchCache.Key cacheKey() {
+            if (!cacheable || !grantId.equals(access.id())) return null;
+            var members = Set.copyOf(access.members());
+            var onlineIds = new HashSet<UUID>();
+            for (var member : members)
+                if (server.getPlayerList().getPlayer(member) != null) onlineIds.add(member);
+            boolean stash = sources.has(STASH) && access instanceof SearchCache.StashPermission permission
+                && permission.canUseStash();
+            return new SearchCache.Key(player.getUUID(), target.key(), sources, teamId, sharing, stash,
+                members, Set.copyOf(onlineIds), claims);
         }
 
         boolean allowed(Area owned) {
@@ -180,12 +204,17 @@ final class PartySearch {
             result.record("Party stash", integrations.stash(access, bags), 0);
             if (sources.has(ENDER)) result.record("Your Ender chest", bags.count(player.getEnderChestInventory()), 0);
             skipped += bags.skipped;
-            replyTarget(player, "", target, Component.literal(" — ").append(result.message())
+            var response = Component.literal(" — ").append(result.message())
                 .append("\nChecked " + (checked.size() - (scan == null ? 0 : 1)) + "/" + claims.size()
                 + " claims, " + online + " inventories (" + offline + " offline)."
                 + (sharing ? "" : " Party inventory sharing disabled.")
                 + (skipped == 0 ? "" : " Skipped " + skipped + " sources.")
-                + "\nLive totals cover supported loaded storage only."));
+                + "\nLive totals cover supported loaded storage only.");
+            if (scan == null && cursor == claims.size() && skipped == 0) {
+                var key = cacheKey();
+                if (key != null) cache.put(key, response, Util.getMillis());
+            }
+            replyTarget(player, "", target, response);
             return true;
         }
     }
