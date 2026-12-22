@@ -9,7 +9,7 @@ import sys
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-CF = "https://www.curseforge.com/minecraft/mc-mods/y-not-found"
+from release_targets import CF, HEADING, SINGLE, PRIMARY, downloads, filename, matrix
 
 
 def curse_link(entry, version, filename):
@@ -32,16 +32,48 @@ def render(release):
     if not match or release["draft"] or not release["published_at"]:
         raise ValueError("Expected a published Y Not Found release")
     version = match[1]
-    [entry] = json.loads(Path("scripts/release-matrix.json").read_text())
-    expected = f"{entry['modName']}-{entry['minecraftVersion']}-{entry['loaderName']}-{version}.jar"
+    entries = matrix()
+    entry = entries[0]
+    expected = filename(entry, version)
     jars = [asset for asset in release["assets"] if asset["name"].endswith(".jar")]
+    body = (release["body"] or "").strip()
+    if SINGLE in body:
+        entries = entries[:1]
+    notes, heading, links = body.partition(SINGLE if SINGLE in body else HEADING)
+    if heading:
+        names = {filename(e, version) for e in entries}
+        if len(jars) != len(names) or {a["name"] for a in jars} != names:
+            raise ValueError("Incomplete or duplicate JAR set")
+        records = {}
+        for e in entries:
+            name = filename(e, version)
+            match = re.search(re.escape("[" + name + "]") + r"\([^)]*\) " +
+                              re.escape("([CurseForge](" + CF + "/files/") + r"([1-9]\d*)\)\)", links)
+            if not match:
+                raise ValueError("Missing download link for " + name)
+            records[e["id"]] = {"curseFileId": int(match[1])}
+        ids = {r["curseFileId"] for r in records.values()}
+        if len(ids) != len(entries) or downloads(entries, version, records) != heading + links:
+            raise ValueError("Unexpected release links")
+        for jar in jars:
+            if jar["state"] != "uploaded" or "(" + jar["browser_download_url"] + ")" not in links:
+                raise ValueError("Unconfirmed JAR download")
+        return announcement(version, release["html_url"], notes.strip(), links.strip())
     if len(jars) != 1 or jars[0]["name"] != expected or jars[0]["state"] != "uploaded":
         raise ValueError(f"Expected only the uploaded {expected}")
-    body = (release["body"] or "").strip()
     cf = curse_link(entry, version, expected)
     content = (f"**Y Not Found {version}**\n{release['html_url']}\n\n{body}\n\n"
                f"**JAR downloads**\n[{expected}]({jars[0]['browser_download_url']}) ([CF]({cf}))")
     return payload(content)
+
+
+def announcement(version, url, notes, links):
+    message = payload(f"**Y Not Found {version}**\n{url}\n\n{notes}")
+    if len(links.encode("utf-16-le")) > 8192:
+        raise ValueError("JAR links exceed the Discord embed limit")
+    message.pop("flags")
+    message["embeds"] = [{"title": "JAR downloads", "description": links}]
+    return message
 
 
 def payload(content):
@@ -51,7 +83,7 @@ def payload(content):
 
 
 def render_curse(entry, record, version, notes):
-    expected = f"{entry['modName']}-{entry['minecraftVersion']}-{entry['loaderName']}-{version}.jar"
+    expected = filename(entry, version)
     file_id = record["curseFileId"]
     if (record["version"] != version or record["jar"] != f"dist/{expected}"
             or type(file_id) is not int or file_id <= 0 or not notes.strip()):
@@ -86,8 +118,10 @@ def prepare(tag):
     if not re.fullmatch(r"release-\d+\.\d+\.\d+", tag):
         raise ValueError("Invalid release tag")
     version = tag.removeprefix("release-")
-    [entry] = json.loads(Path("scripts/release-matrix.json").read_text())
-    record = json.loads(Path(".release-state.json").read_text())[entry["id"]]
+    entries = matrix()
+    entry = entries[0]
+    state = json.loads(Path(".release-state.json").read_text())
+    record = state[PRIMARY]
     try:
         ref = github(f"git/ref/tags/{tag}")["object"]
     except HTTPError as error:
@@ -108,15 +142,27 @@ def prepare(tag):
     try:
         for attempt in range(12):
             release = github(f"releases/tags/{tag}")
-            if any(a["state"] == "uploaded" and a["name"].endswith(".jar")
-                   for a in release["assets"]):
+            links = (release["body"] or "").partition(HEADING)[2]
+            count = max(1, links.count("[CurseForge]"))
+            if sum(a["state"] == "uploaded" and a["name"].endswith(".jar")
+                   for a in release["assets"]) >= count:
                 break
             time.sleep(5)
     except HTTPError as error:
         if error.code != 404 or os.environ["GITHUB_EVENT_NAME"] == "release":
             raise
         notes = Path(f"releases/{version}.md").read_text(encoding="utf-8")
-        message = render_curse(entry, record, version, notes)
+        if len(state) == 1:
+            message = render_curse(entry, record, version, notes)
+        else:
+            rows = []
+            for e in entries:
+                r = state[e["id"]]
+                if r["commit"] != sha:
+                    raise ValueError("Mixed release commits")
+                render_curse(e, r, version, notes)
+                rows.append(f"- [{filename(e, version)}]({CF}/files/{r['curseFileId']})")
+            message = announcement(version, CF + "/files/all", notes, "\n".join(rows))
     else:
         if release["tag_name"] != tag:
             raise ValueError("Unexpected release")

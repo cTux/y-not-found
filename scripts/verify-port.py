@@ -53,6 +53,10 @@ def verify(target):
             if not mc.startswith("26.") and b"hoveredSlot" not in jar.read(mixin["refmap"]):
                 raise ValueError(f"Missing hover mappings in {path}")
         elif mc not in ("1.7.10", "1.12.2"):
+            if loader == "forge":
+                formats = {"1.16.5": 6, "1.18.2": 8, "1.19.2": 9, "1.20.1": 15}
+                if json.loads(jar.read("pack.mcmeta"))["pack"]["pack_format"] != formats[mc]:
+                    raise ValueError(f"Invalid resource pack format in {path}")
             metadata = "neoforge.mods.toml" if loader == "neoforge" else "mods.toml"
             text = jar.read("META-INF/" + metadata).decode()
             for value in ('modId="ynotfound"', f'version="{version}"', f'versionRange="[{mc}]"'):
