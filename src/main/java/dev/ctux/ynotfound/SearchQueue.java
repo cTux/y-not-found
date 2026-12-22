@@ -16,8 +16,12 @@ final class SearchQueue {
     }
 
     void add(UUID player, long now, BooleanSupplier step) {
-        cooldowns.put(player, now + 2_000);
+        accepted(player, now);
         jobs.addLast(step);
+    }
+
+    void accepted(UUID player, long now) {
+        cooldowns.put(player, now + 2_000);
     }
 
     void tick(LongSupplier nanos) {
