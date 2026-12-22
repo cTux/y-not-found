@@ -1,0 +1,14 @@
+modLoader="javafml"
+loaderVersion="[43,)"
+license="MIT"
+[[mods]]
+modId="ynotfound"
+version="${version}"
+displayName="Y Not Found"
+description="Press Y over an inventory slot to search for an item."
+[[dependencies.ynotfound]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.19.2]"
+ordering="NONE"
+side="BOTH"

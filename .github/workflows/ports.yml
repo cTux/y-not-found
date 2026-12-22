@@ -1,0 +1,59 @@
+name: Compatibility builds
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ports:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        target:
+          - 1.20.1-forge
+          - 1.21.1-fabric
+          - 1.20.1-fabric
+          - 26.1.2-neoforge
+          - 1.19.2-forge
+          - 1.18.2-forge
+          - 1.16.5-forge
+          - 1.12.2-forge
+          - 1.7.10-forge
+          - 26.3-fabric
+          - 26.4.1-fabric
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: |
+            8
+            17
+            25
+            21
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Build and check distributable
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          case "$TARGET" in
+            1.7.10-forge|*-fabric)
+              export JAVA_HOME="$JAVA_HOME_25_X64"
+              wrapper=ports/gradlew ;;
+            *) wrapper=gradlew ;;
+          esac
+          bash "$wrapper" -p ports "-Ptarget=$TARGET" build
+          python3 scripts/verify-port.py "$TARGET"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: preview-${{ matrix.target }}
+          path: |
+            ports/${{ matrix.target }}/build/libs/*.jar
+            !ports/${{ matrix.target }}/build/libs/*-dev.jar
+            ports/${{ matrix.target }}/server.example.properties
+          if-no-files-found: error
+          retention-days: 7

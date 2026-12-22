@@ -1,0 +1,7 @@
+plugins { id 'net.neoforged.moddev' version '2.0.141' }
+neoForge {
+    version = '26.1.2.71'
+    mods { ynotfound { sourceSet sourceSets.main } }
+}
+apply from: '../common.gradle'
+sourceSets.main.java.srcDir '../personal'

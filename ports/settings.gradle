@@ -1,0 +1,15 @@
+pluginManagement {
+    repositories {
+        maven { url = 'https://nexus.gtnewhorizons.com/repository/public/'; content { includeGroupByRegex 'com[.]gtnewhorizons.*' } }
+        gradlePluginPortal()
+        maven { url = 'https://maven.neoforged.net/releases' }
+        maven { url = 'https://maven.minecraftforge.net/' }
+        maven { url = 'https://maven.fabricmc.net/' }
+    }
+}
+plugins { id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0' }
+rootProject.name = 'ynotfound-ports'
+def target = providers.gradleProperty('target').getOrElse('1.20.1-forge')
+if (!file("${target}/build.gradle").isFile() || !(target ==~ /[0-9.]+-(forge|fabric|neoforge)/))
+    throw new GradleException("Unknown port: $target")
+include target

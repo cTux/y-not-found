@@ -1,0 +1,34 @@
+group = 'dev.ctux'
+def props = new Properties()
+file('../../gradle.properties').withInputStream { props.load(it) }
+version = props.modVersion
+base.archivesName = "y-not-found-${project.name}"
+java.toolchain.languageVersion = JavaLanguageVersion.of(project.name.startsWith('26.') ? 25 : project.name.startsWith('1.21.') ? 21 : 17)
+def modernFabric = project.name.startsWith('26.') && project.name.endsWith('-fabric')
+sourceSets.main.java.srcDirs '../common', modernFabric ? '../fabric26' : '../' + project.name.split('-')[1]
+sourceSets.main.resources.srcDir '../resources'
+processResources {
+    inputs.property 'version', project.version
+    filesMatching(['META-INF/mods.toml', 'fabric.mod.json', 'META-INF/neoforge.mods.toml']) { expand version: project.version }
+}
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+repositories { mavenCentral() }
+sourceSets.main.java.srcDir '../modern'
+
+if (!modernFabric && project.name.endsWith('-fabric')) {
+    sourceSets.main.resources.srcDir '../fabric-resources'
+    loom.mixin.useLegacyMixinAp = true
+    loom.mixin.defaultRefmapName = 'ynotfound.port.refmap.json'
+}
+sourceSets { configCheck { java.srcDir '../checks'; compileClasspath += sourceSets.main.output } }
+tasks.register('verifyConfig', JavaExec) {
+    dependsOn configCheckClasses
+    javaLauncher = javaToolchains.launcherFor(java.toolchain)
+    classpath = files(sourceSets.main.output, sourceSets.configCheck.output)
+    mainClass = 'dev.ctux.ynotfound.ConfigCheck'
+    args project.name, layout.buildDirectory.get().asFile, file('server.example.properties')
+}
+check.dependsOn verifyConfig
+sourceSets.main.java.srcDir modernFabric ? '../26.1.2' : '../' + project.name.split('-')[0]
+if (project.name.endsWith('-fabric')) sourceSets.main.java.srcDir '../fabric-shared'
+if (modernFabric) sourceSets.main.resources.srcDir '../fabric26-resources'
