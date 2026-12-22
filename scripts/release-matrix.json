@@ -14,7 +14,7 @@
     "modName": "y-not-found",
     "releaseType": "release",
     "curseProjectId": "1886690",
-    "verified": false
+    "verified": true
   },
   {
     "id": "1.21.1-fabric",
@@ -23,7 +23,7 @@
     "modName": "y-not-found",
     "releaseType": "release",
     "curseProjectId": "1886690",
-    "verified": false
+    "verified": true
   },
   {
     "id": "1.20.1-fabric",
@@ -32,7 +32,7 @@
     "modName": "y-not-found",
     "releaseType": "release",
     "curseProjectId": "1886690",
-    "verified": false
+    "verified": true
   },
   {
     "id": "26.1.2-neoforge",
@@ -41,7 +41,7 @@
     "modName": "y-not-found",
     "releaseType": "release",
     "curseProjectId": "1886690",
-    "verified": false
+    "verified": true
   },
   {
     "id": "1.19.2-forge",
@@ -50,7 +50,7 @@
     "modName": "y-not-found",
     "releaseType": "release",
     "curseProjectId": "1886690",
-    "verified": false
+    "verified": true
   },
   {
     "id": "1.18.2-forge",
@@ -59,7 +59,7 @@
     "modName": "y-not-found",
     "releaseType": "release",
     "curseProjectId": "1886690",
-    "verified": false
+    "verified": true
   },
   {
     "id": "1.16.5-forge",
@@ -68,7 +68,7 @@
     "modName": "y-not-found",
     "releaseType": "release",
     "curseProjectId": "1886690",
-    "verified": false
+    "verified": true
   },
   {
     "id": "1.12.2-forge",
@@ -77,7 +77,7 @@
     "modName": "y-not-found",
     "releaseType": "release",
     "curseProjectId": "1886690",
-    "verified": false
+    "verified": true
   },
   {
     "id": "1.7.10-forge",
@@ -86,7 +86,7 @@
     "modName": "y-not-found",
     "releaseType": "release",
     "curseProjectId": "1886690",
-    "verified": false
+    "verified": true
   },
   {
     "id": "26.3-fabric",
@@ -95,7 +95,7 @@
     "modName": "y-not-found",
     "releaseType": "release",
     "curseProjectId": "1886690",
-    "verified": false
+    "verified": true
   },
   {
     "id": "26.4.1-fabric",
@@ -104,6 +104,6 @@
     "modName": "y-not-found",
     "releaseType": "release",
     "curseProjectId": "1886690",
-    "verified": false
+    "verified": true
   }
 ]

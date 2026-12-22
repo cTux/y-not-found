@@ -50,7 +50,7 @@ jobs:
           python3 scripts/verify-port.py "$TARGET"
       - uses: actions/upload-artifact@v6
         with:
-          name: preview-${{ matrix.target }}
+          name: port-${{ matrix.target }}
           path: |
             ports/${{ matrix.target }}/build/libs/*.jar
             !ports/${{ matrix.target }}/build/libs/*-dev.jar

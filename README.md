@@ -1,6 +1,6 @@
 # Y Not Found
 
-This guide covers **1.21.1 NeoForge**. See [compatibility previews](ports/README.md) for the other Minecraft versions, their features and their separate server configs.
+This guide covers **1.21.1 NeoForge**. See [version and loader coverage](ports/README.md) for the other Minecraft versions, their features and their separate server configs.
 
 Hover over an item or fluid and press **Y** to find it in your inventory, your team's bags, or storage in claims you can access. Click a result in chat to mark the spot with a red beam. Only you see your results and beams.
 
