@@ -1,0 +1,23 @@
+repositories {
+    maven {
+        url = 'https://maven.ftb.dev/releases'
+        content { includeGroup 'dev.ftb.mods' }
+    }
+}
+def fabric = project.name.endsWith('-fabric')
+def loader = fabric ? 'fabric' : 'forge'
+def versions = project.name.startsWith('1.21.') ?
+    [teams: '2101.1.12', chunks: '2101.1.25', library: '2101.1.41'] :
+    [teams: '2001.3.2', chunks: '2001.3.9', library: '2001.2.13']
+versions.each { module, release ->
+    dependencies.add(fabric ? 'modCompileOnly' : 'compileOnly', "dev.ftb.mods:ftb-$module-$loader:$release") {
+        transitive = false
+    }
+}
+sourceSets.main.java.srcDir '../ftb'
+def sharedClaims = tasks.register('sharedClaims', Sync) {
+    from('../../src/main/java') { include '**/FtbAccess.java' }
+    from('../../src/api/java') { include '**/ClaimAccess.java' }
+    into layout.buildDirectory.dir('generated/claims')
+}
+sourceSets.main.java.srcDir sharedClaims

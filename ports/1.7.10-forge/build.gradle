@@ -1,0 +1,8 @@
+plugins {
+    id 'java-library'
+    id 'com.gtnewhorizons.retrofuturagradle' version '2.0.10'
+}
+apply from: '../common.gradle'
+apply from: '../legacy.gradle'
+minecraft { mcVersion.set('1.7.10') }
+sourceSets.main.resources.setSrcDirs(['src/main/resources'])

@@ -32,7 +32,8 @@ record FtbAccess(ServerPlayer player, UUID id, boolean chunks) implements ClaimA
             var data = FTBChunksAPI.api().getManager().getOrCreateData(team);
             return data.getClaimedChunks().stream().map(claim -> {
                 var pos = claim.getPos();
-                return new Area(pos.dimension().location(), pos.chunkPos(), claim.getTimeClaimed(), pos);
+                return new Area(pos.dimension().location(), new net.minecraft.world.level.ChunkPos(pos.x(), pos.z()),
+                    claim.getTimeClaimed(), pos);
             }).toList();
         }
         static boolean allowed(ServerPlayer player, UUID id, Area area) {

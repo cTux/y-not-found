@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1, "id": "ynotfound", "name": "Y Not Found", "version": "${version}",
+  "mixins": ["ynotfound.port.mixins.json"],
+  "license": "MIT",
+  "entrypoints": {
+    "main": ["dev.ctux.ynotfound.FabricPort"],
+    "client": ["dev.ctux.ynotfound.FabricKeys"]
+  },
+  "depends": { "fabricloader": ">=0.20.1", "fabric-api": "*", "minecraft": "26.3" }
+}
