@@ -137,9 +137,10 @@ verification. For a separately requested original-only release, use
 fallback for a failed full release.
 
 The publisher records each CurseForge file ID locally before moving on to the
-next JAR. Keep `.curse-<version>.json` after an interruption. Check uncertain
-uploads on CurseForge before recording a missing ID or removing a confirmed
-unsent entry. Retry from the same commit with identical files. If a GitHub tag
+next JAR. Keep `.curse-<version>.json` and `dist/` after an interruption. The publisher
+checks every staged checksum and skips rebuilding on retry. Check uncertain
+uploads on CurseForge before recording a missing ID or setting a confirmed
+unsent entry back to `"status": "ready"`. Retry from the same commit with identical files. If a GitHub tag
 or draft exists, inspect it before retrying. The publisher opens a release-state
 PR with the file IDs and next patch version. Check CI and reviews before merging.
 

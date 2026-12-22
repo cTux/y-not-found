@@ -106,6 +106,33 @@ def main():
             sys.exit("Deploy from the published main commit.")
         if git("ls-remote", "origin", "refs/tags/" + tag):
             sys.exit("Tag already exists. Check the published release before continuing.")
+    receipt = Path(f".curse-{version}.json")
+    if not args.deploy or not receipt.exists():
+        build_files(entries, jars)
+    if not args.deploy:
+        return
+    if git("status", "--porcelain") or git("rev-parse", "HEAD") != commit:
+        sys.exit("Release inputs changed during the build.")
+    if git("ls-remote", "origin", "refs/heads/main").split()[0] != commit:
+        sys.exit("Published main changed during the build.")
+    records = publish_files(entries, jars, version, commit, fingerprint, receipt, notes)
+    body = notes + "\n\n" + downloads(entries, version, records)
+    subprocess.run(["gh", "release", "create", tag, *map(str, jars.values()), "--repo", REPO,
+                    "--target", commit, "--title", version, "--notes-file", "-"],
+                   input=body.encode("utf-8"), check=True)
+    save(STATE, records)
+    PROPERTIES.write_text(props.replace("modVersion=" + version, "modVersion=" + following))
+    branch = "codex/release-" + version
+    git("switch", "-c", branch)
+    git("add", ".release-state.json", "gradle.properties")
+    git("commit", "-m", f"chore(release): record {version}")
+    git("push", "-u", "origin", branch)
+    print(output("gh", "pr", "create", "--base", "main", "--head", branch,
+                 "--title", f"Record {version}", "--body", "Record all file IDs and advance development."))
+    receipt.unlink()
+
+
+def build_files(entries, jars):
     if not Path("local.properties").exists() and not Path("mods").exists():
         subprocess.run([sys.executable, "scripts/fetch-pack.py"], check=True)
         options = ["-PpackMods=build/pack-mods"]
@@ -125,45 +152,30 @@ def main():
         subprocess.run([sys.executable, "scripts/verify-port.py", target], check=True)
         jar = jars[target]
         shutil.copyfile(Path("ports") / target / "build/libs" / jar.name, jar)
-    if not args.deploy:
-        return
-    if git("status", "--porcelain") or git("rev-parse", "HEAD") != commit:
-        sys.exit("Release inputs changed during the build.")
-    if git("ls-remote", "origin", "refs/heads/main").split()[0] != commit:
-        sys.exit("Published main changed during the build.")
-    receipt = Path(f".curse-{version}.json")
-    records = publish_files(entries, jars, version, commit, fingerprint, receipt, notes)
-    body = notes + "\n\n" + downloads(entries, version, records)
-    subprocess.run(["gh", "release", "create", tag, *map(str, jars.values()), "--repo", REPO,
-                    "--target", commit, "--title", version, "--notes-file", "-"],
-                   input=body.encode("utf-8"), check=True)
-    save(STATE, records)
-    PROPERTIES.write_text(props.replace("modVersion=" + version, "modVersion=" + following))
-    branch = "codex/release-" + version
-    git("switch", "-c", branch)
-    git("add", ".release-state.json", "gradle.properties")
-    git("commit", "-m", f"chore(release): record {version}")
-    git("push", "-u", "origin", branch)
-    print(output("gh", "pr", "create", "--base", "main", "--head", branch,
-                 "--title", f"Record {version}", "--body", "Record all file IDs and advance development."))
-    receipt.unlink()
 
 
 def publish_files(entries, jars, version, commit, fingerprint, receipt, notes):
-    records = json.loads(receipt.read_text()) if receipt.exists() else {}
     planned = {}
     for key, jar in jars.items():
         digest = hashlib.sha256(jar.read_bytes()).hexdigest()
         planned[key] = dict(commit=commit, sha256=digest, version=version,
                             fingerprint=fingerprint, jar=jar.as_posix())
+    records = json.loads(receipt.read_text()) if receipt.exists() else {
+        key: dict(record, status="ready") for key, record in planned.items()
+    }
+    if set(records) != set(planned):
+        raise ValueError("Target set differs from pending release")
     for key, record in records.items():
-        if key not in planned or record != dict(planned[key], curseFileId=record.get("curseFileId")):
-            raise ValueError("Previous CurseForge upload differs. Check the pending receipt.")
-        if type(record.get("curseFileId")) is not int or record["curseFileId"] <= 0:
+        if record == dict(planned[key], status="ready"):
+            continue
+        file_id = record.get("curseFileId")
+        if type(file_id) is not int or file_id <= 0:
             raise ValueError(f"Check uncertain CurseForge delivery for {key} before retrying")
+        if record != dict(planned[key], curseFileId=file_id):
+            raise ValueError("Previous CurseForge upload differs. Check the pending receipt.")
     for entry in entries:
         key = entry["id"]
-        if key not in records:
+        if "curseFileId" not in records[key]:
             records[key] = planned[key]
             save(receipt, records)
             records[key]["curseFileId"] = upload(entry, jars[key], notes)

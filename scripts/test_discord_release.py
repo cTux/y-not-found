@@ -92,6 +92,8 @@ class AnnouncementTests(unittest.TestCase):
                 release.publish_files(*args)
             upload.assert_not_called()
             records = json.loads(receipt.read_text())
+            self.assertEqual(12, len(records))
+            self.assertEqual("ready", records[entries[-1]["id"]]["status"])
             records[entries[1]["id"]]["curseFileId"] = 124
             release.save(receipt, records)
             result = release.publish_files(*args)
