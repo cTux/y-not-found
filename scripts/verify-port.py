@@ -64,6 +64,13 @@ def verify(target):
                 formats = {"1.16.5": 6, "1.18.2": 8, "1.19.2": 9, "1.20.1": 15}
                 if json.loads(jar.read("pack.mcmeta"))["pack"]["pack_format"] != formats[mc]:
                     raise ValueError(f"Invalid resource pack format in {path}")
+            if target == "1.20.1-forge":
+                access = jar.read("META-INF/accesstransformer.cfg").decode().splitlines()
+                field = "public net.minecraft.client.gui.screens.ConnectScreen f_95684_"
+                if not any(line.partition("#")[0].strip() == field for line in access):
+                    raise ValueError(f"Missing login connection access in {path}")
+                if b"f_95684_" not in jar.read(package + "LoginRead.class"):
+                    raise ValueError(f"Unmapped login connection in {path}")
             metadata = "neoforge.mods.toml" if loader == "neoforge" else "mods.toml"
             text = jar.read("META-INF/" + metadata).decode()
             for value in ('modId="ynotfound"', f'version="{version}"', f'versionRange="[{mc}]"'):
