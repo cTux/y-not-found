@@ -23,6 +23,8 @@ Search directly from recipes, ingredient lists and bookmarks or favorites in **E
 | Cooking and utility | Farmer's Delight, Cooking for Blockheads, Supplementaries |
 | Disabled by default | EnderStorage, Dank Storage, Mekanism QIO |
 
+Sophisticated Storage uses localized base names in search messages and links, for example `[Iron Barrel]: 48`. Optional name prefixes are left empty.
+
 For networked storage, Y Not Found searches supported cells, disks and physical containers in loaded chunks. It doesn't follow every connection from a terminal.
 
 ## Teams and claims

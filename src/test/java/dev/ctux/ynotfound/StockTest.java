@@ -28,6 +28,18 @@ import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import static org.junit.jupiter.api.Assertions.*;
 
 class StockTest {
+    @Test void storageNamesFillOptionalPrefixesWithoutLosingLocalization() {
+        var name = ChatItems.name("block.sophisticatedstorage.iron_barrel");
+        var translation = assertInstanceOf(net.minecraft.network.chat.contents.TranslatableContents.class,
+            name.getContents());
+        assertEquals("block.sophisticatedstorage.iron_barrel", translation.getKey());
+        var result = new Stock.Result();
+        result.record(Component.translatableWithFallback(translation.getKey(), "%s%sIron Barrel", translation.getArgs()),
+            0, "minecraft:overworld", BlockPos.ZERO, 48, 0);
+        assertTrue(result.describe().contains("[Iron Barrel]: 48"));
+        assertEquals(Component.translatable("block.minecraft.barrel"), ChatItems.name("block.minecraft.barrel"));
+    }
+
     @Test void coordinatesAndOnlineNamesLinkToTheClientBeamCommand() {
         var dispatcher = new com.mojang.brigadier.CommandDispatcher<net.minecraft.commands.CommandSourceStack>();
         InventoryBeam.register(new net.neoforged.neoforge.client.event.RegisterClientCommandsEvent(dispatcher, null));
