@@ -66,7 +66,7 @@ final class PartySearch {
 
     private static void replyTarget(ServerPlayer player, String prefix, SearchTarget target, Component suffix) {
         var name = target.item() == null ? Component.literal(target.key())
-            : ChatItems.link(Component.translatable(target.item().getDescriptionId()), new ItemStack(target.item()));
+            : ChatItems.link(ChatItems.name(target.item().getDescriptionId()), new ItemStack(target.item()));
         player.sendSystemMessage(Component.literal("[Y Not Found] " + prefix).append(name).append(suffix));
     }
 

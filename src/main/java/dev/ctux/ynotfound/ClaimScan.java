@@ -58,8 +58,12 @@ final class ClaimScan {
                 var block = BuiltInRegistries.BLOCK.getKey(entity.getBlockState().getBlock());
                 long stored = read(entity, block, bags);
                 total += stored;
-                if (stored > 0) result.record(entity.getBlockState().getBlock().getName(), 0, dimension,
-                    entity.getBlockPos(), stored, 0);
+                if (stored > 0) {
+                    var type = entity.getBlockState().getBlock();
+                    var label = block.getNamespace().equals("sophisticatedstorage")
+                        ? ChatItems.name(type.getDescriptionId()) : type.getName();
+                    result.record(label, 0, dimension, entity.getBlockPos(), stored, 0);
+                }
             } catch (RuntimeException | LinkageError failure) {
                 skipped++;
             }
