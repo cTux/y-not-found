@@ -58,7 +58,7 @@ final class ClaimScan {
                 var block = BuiltInRegistries.BLOCK.getKey(entity.getBlockState().getBlock());
                 long stored = read(entity, block, bags);
                 total += stored;
-                if (stored > 0) result.record(block.getPath() + " " + dimension, dimension,
+                if (stored > 0) result.record(entity.getBlockState().getBlock().getName(), 0, dimension,
                     entity.getBlockPos(), stored, 0);
             } catch (RuntimeException | LinkageError failure) {
                 skipped++;
@@ -79,8 +79,8 @@ final class ClaimScan {
                     || (boundary != null && !boundary.test(entity.blockPosition()))) return false;
                 try {
                     long n = mobile(entity);
-                    if (n > 0) result.record(entity.getType().getDescriptionId() + " #" + entity.getId() + " "
-                        + dimension, dimension, entity.blockPosition(), n, 0);
+                    if (n > 0) result.record(entity.getType().getDescription(), entity.getId(),
+                        dimension, entity.blockPosition(), n, 0);
                 } catch (RuntimeException | LinkageError unavailable) {
                     skipped++;
                 }

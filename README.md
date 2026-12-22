@@ -12,7 +12,7 @@ Hover over an item or fluid and press **Y** to find it in your inventory, your t
 
 1. Install the same Y Not Found mod JAR on the client and server. The mod targets Minecraft 1.21.1, NeoForge 21.1 and Java 21. You can search your own inventory without a party or a recipe viewer.
 2. Hover over a slot, an item tooltip, or an ingredient in EMI, JEI or REI. Press **Y**. For a cycling recipe, the search uses the ingredient currently on screen.
-3. Open chat and click an **underlined coordinate** or **player name**. A pulsing red beam shines through walls for 15 seconds. Click again to refresh it or click another result to mark both spots.
+3. Open chat and click an **underlined inventory name** or **player name**. A pulsing red beam shines through walls for 15 seconds. Click again to refresh it or click another result to mark both spots.
 
 If the result is in another dimension, travel there and click again. A player link marks where they stood when the search ran. If they move, search again.
 
@@ -22,13 +22,13 @@ Suppose you search for a Clay Bucket and see these lines in chat.
 
 ```text
 Clay Bucket — 38 stored, 10 placed
-• barrel minecraft:overworld -460, 63, -307 ×23
-• barrel minecraft:overworld -460, 63, -308 ×6
-• barrel minecraft:overworld -466, 63, -314 ×5
+• [Barrel]: 23
+• [Barrel]: 6
+• [Barrel]: 5
 • cTux (inventory) ×4
 ```
 
-The barrels hold 34 buckets and cTux carries four. Click **cTux** to find the player, or click a barrel's coordinates to find that barrel. The 10 placed blocks are counted separately.
+Hover over a barrel name to see its dimension and coordinates. The barrels hold 34 buckets and cTux carries four. Click **cTux** to find the player, or click **[Barrel]** to find that barrel. The 10 placed blocks are counted separately.
 
 | Chat result | What it means |
 | --- | --- |

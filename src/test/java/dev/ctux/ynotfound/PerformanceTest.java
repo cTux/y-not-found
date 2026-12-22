@@ -46,7 +46,7 @@ class PerformanceTest {
         assertFalse(scan.advance(sections, new ChunkPos(-1, 2), -64, "world", result));
         assertEquals("No matches in checked sources.", result.describe());
         assertTrue(scan.advance(sections, new ChunkPos(-1, 2), -64, "world", result));
-        assertTrue(result.describe().contains("world near -16, 320, 32 (4096 placed)"));
+        assertTrue(result.describe().contains("[Placed] (4096 placed)"));
     }
 
     @Test void regionalScanResumesWithoutRepeatingPositionsOrReportingIncompleteSections() {
@@ -62,7 +62,7 @@ class PerformanceTest {
             assertEquals(step * 128, seen.size());
             if (step < 32) assertEquals("No matches in checked sources.", result.describe());
         }
-        assertTrue(result.describe().contains("world near 8, -64, 0 (2048 placed)"));
+        assertTrue(result.describe().contains("[Placed] (2048 placed)"));
     }
 
     @Test void shortlistKeepsStableTiesAndTotalsAfterReplacement() {
@@ -71,8 +71,8 @@ class PerformanceTest {
         result.record("slot0", 1, 0);
         result.record("slot9999", 10, 0);
         result.record("placed", 0, 12);
-        assertEquals("20007 stored, 12 placed\n• slot9999 ×10\n• slot1 ×2\n• slot2 ×2\n• slot3 ×2"
-            + "\n• slot4 ×2\n• slot5 ×2\n+ 9995 other locations", result.describe());
+        assertEquals("20007 stored, 12 placed\n• [slot9999]: 10\n• [slot1]: 2\n• [slot2]: 2\n• [slot3]: 2"
+            + "\n• [slot4]: 2\n• [slot5]: 2\n+ 9995 other locations", result.describe());
         result.remember("expired", 3, 86400000);
         for (int i = 0; i < 3; i++) {
             assertTrue(result.needsHistory());
