@@ -1,10 +1,10 @@
 {
   "1.21.1-neoforge": {
-    "commit": "0f1413156fcb2e82359c59097ebf70e6c36a12b1",
-    "sha256": "78f2aea3649592a39086fbd19d3d1a6135f70fd974cbc5cfdfbb8bd88890d051",
-    "curseFileId": 10525255,
-    "version": "1.0.1",
-    "fingerprint": "8699f2009162983df5c109484869177457043f21562aba1c37ed00210d1648a4",
-    "jar": "dist/y-not-found-1.21.1-NeoForge-1.0.1.jar"
+    "commit": "719245920121eb3ddff9c0b3d69486b48352c3c0",
+    "sha256": "2c75a5b0e540447f4e8d88ec04925802a5296c6d25bf2d215736ad574597bc34",
+    "curseFileId": 10528574,
+    "version": "1.0.2",
+    "fingerprint": "2ebddab91c79eaadbe70ece45b0dd48f6d4f295b04fd2f84a000d49529f3b35a",
+    "jar": "dist/y-not-found-1.21.1-NeoForge-1.0.2.jar"
   }
 }
