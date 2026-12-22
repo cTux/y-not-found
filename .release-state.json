@@ -1,10 +1,98 @@
 {
   "1.21.1-neoforge": {
-    "commit": "719245920121eb3ddff9c0b3d69486b48352c3c0",
-    "sha256": "2c75a5b0e540447f4e8d88ec04925802a5296c6d25bf2d215736ad574597bc34",
-    "curseFileId": 10528574,
-    "version": "1.0.2",
-    "fingerprint": "2ebddab91c79eaadbe70ece45b0dd48f6d4f295b04fd2f84a000d49529f3b35a",
-    "jar": "dist/y-not-found-1.21.1-NeoForge-1.0.2.jar"
+    "commit": "01b7d82b61560fc3dddae09ed9a6f26c9a31d9fd",
+    "sha256": "ba48c71b1c911bb9580732010bf69dfe807ee8c6860b79ae38f348b84481b3e2",
+    "version": "1.0.3",
+    "fingerprint": "1d81e3a0ad4e41b99233675ad84a4a22c03d7484b3947ada1513c612cdc3d323",
+    "jar": "dist/y-not-found-1.21.1-NeoForge-1.0.3.jar",
+    "curseFileId": 10532137
+  },
+  "1.20.1-forge": {
+    "commit": "01b7d82b61560fc3dddae09ed9a6f26c9a31d9fd",
+    "sha256": "38a53b9e2e84d5e3e431f101f19310fcf2d99655f7962c4b69d7ba476fea1b5e",
+    "version": "1.0.3",
+    "fingerprint": "1d81e3a0ad4e41b99233675ad84a4a22c03d7484b3947ada1513c612cdc3d323",
+    "jar": "dist/y-not-found-1.20.1-forge-1.0.3.jar",
+    "curseFileId": 10532139
+  },
+  "1.21.1-fabric": {
+    "commit": "01b7d82b61560fc3dddae09ed9a6f26c9a31d9fd",
+    "sha256": "0cf436a2ce45938886de71a97e10f2e45fd55f3ff20916610297bb0eafdfa97e",
+    "version": "1.0.3",
+    "fingerprint": "1d81e3a0ad4e41b99233675ad84a4a22c03d7484b3947ada1513c612cdc3d323",
+    "jar": "dist/y-not-found-1.21.1-fabric-1.0.3.jar",
+    "curseFileId": 10532140
+  },
+  "1.20.1-fabric": {
+    "commit": "01b7d82b61560fc3dddae09ed9a6f26c9a31d9fd",
+    "sha256": "96f3463797e659b2c721b23276c1c3f8bffca6689f31becc5fcf2de9d7a59043",
+    "version": "1.0.3",
+    "fingerprint": "1d81e3a0ad4e41b99233675ad84a4a22c03d7484b3947ada1513c612cdc3d323",
+    "jar": "dist/y-not-found-1.20.1-fabric-1.0.3.jar",
+    "curseFileId": 10532141
+  },
+  "26.1.2-neoforge": {
+    "commit": "01b7d82b61560fc3dddae09ed9a6f26c9a31d9fd",
+    "sha256": "ba9eb5b3bfecdd46f19aa395017882cef55dddcc8e22409bfd744ec1e0fe4c76",
+    "version": "1.0.3",
+    "fingerprint": "1d81e3a0ad4e41b99233675ad84a4a22c03d7484b3947ada1513c612cdc3d323",
+    "jar": "dist/y-not-found-26.1.2-neoforge-1.0.3.jar",
+    "curseFileId": 10532142
+  },
+  "1.19.2-forge": {
+    "commit": "01b7d82b61560fc3dddae09ed9a6f26c9a31d9fd",
+    "sha256": "5cea1ffffa053dce8af90ba64b09ab1717c6f0096ab8571fe64c14c0b34d059c",
+    "version": "1.0.3",
+    "fingerprint": "1d81e3a0ad4e41b99233675ad84a4a22c03d7484b3947ada1513c612cdc3d323",
+    "jar": "dist/y-not-found-1.19.2-forge-1.0.3.jar",
+    "curseFileId": 10532143
+  },
+  "1.18.2-forge": {
+    "commit": "01b7d82b61560fc3dddae09ed9a6f26c9a31d9fd",
+    "sha256": "79734b2a5b2d674ac0dba17c7617bb8c81510cea1635ba106d48e7be9ecf1bce",
+    "version": "1.0.3",
+    "fingerprint": "1d81e3a0ad4e41b99233675ad84a4a22c03d7484b3947ada1513c612cdc3d323",
+    "jar": "dist/y-not-found-1.18.2-forge-1.0.3.jar",
+    "curseFileId": 10532144
+  },
+  "1.16.5-forge": {
+    "commit": "01b7d82b61560fc3dddae09ed9a6f26c9a31d9fd",
+    "sha256": "57bfd614c2c0188e24dd7c41c91884709830b3e3ed4a44436296caec28872618",
+    "version": "1.0.3",
+    "fingerprint": "1d81e3a0ad4e41b99233675ad84a4a22c03d7484b3947ada1513c612cdc3d323",
+    "jar": "dist/y-not-found-1.16.5-forge-1.0.3.jar",
+    "curseFileId": 10532145
+  },
+  "1.12.2-forge": {
+    "commit": "01b7d82b61560fc3dddae09ed9a6f26c9a31d9fd",
+    "sha256": "aca1cf72293903f11120ce2396e68d3c0c67027d6e7a34d5e1d9fc0918716477",
+    "version": "1.0.3",
+    "fingerprint": "1d81e3a0ad4e41b99233675ad84a4a22c03d7484b3947ada1513c612cdc3d323",
+    "jar": "dist/y-not-found-1.12.2-forge-1.0.3.jar",
+    "curseFileId": 10532146
+  },
+  "1.7.10-forge": {
+    "commit": "01b7d82b61560fc3dddae09ed9a6f26c9a31d9fd",
+    "sha256": "549b925ba7a6d1174cd1cc7a1de8e7ea12870c808b7d16460d1a404e2fd371ea",
+    "version": "1.0.3",
+    "fingerprint": "1d81e3a0ad4e41b99233675ad84a4a22c03d7484b3947ada1513c612cdc3d323",
+    "jar": "dist/y-not-found-1.7.10-forge-1.0.3.jar",
+    "curseFileId": 10532148
+  },
+  "26.3-fabric": {
+    "commit": "01b7d82b61560fc3dddae09ed9a6f26c9a31d9fd",
+    "sha256": "f5be5d54d5c6af24ef7a4e0c14644c64efb6c5e8a48ab3955596a35f3c67c2d2",
+    "version": "1.0.3",
+    "fingerprint": "1d81e3a0ad4e41b99233675ad84a4a22c03d7484b3947ada1513c612cdc3d323",
+    "jar": "dist/y-not-found-26.3-fabric-1.0.3.jar",
+    "curseFileId": 10532149
+  },
+  "26.4.1-fabric": {
+    "commit": "01b7d82b61560fc3dddae09ed9a6f26c9a31d9fd",
+    "sha256": "f1ebef6d2f1dd3da008121605c6c5c0324b2e37e3d6d0096bb2ce29b86c58751",
+    "version": "1.0.3",
+    "fingerprint": "1d81e3a0ad4e41b99233675ad84a4a22c03d7484b3947ada1513c612cdc3d323",
+    "jar": "dist/y-not-found-26.4.1-fabric-1.0.3.jar",
+    "curseFileId": 10532150
   }
 }
