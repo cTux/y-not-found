@@ -13,3 +13,4 @@ local.properties
 /mods/
 /dist/
 /.curse-*.json
+__pycache__/

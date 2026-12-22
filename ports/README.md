@@ -29,6 +29,24 @@ Each target creates `config/ynotfound-<target>-server.properties` on the server 
 
 These previews lack fluid and placed-block searches, beams, history, nested storage, dedicated viewer adapters, the full add-on API and most mod integrations. The command is visible to server command logging. Use the original build for its full feature set.
 
+## Promotion checks
+
+Run game clients and dedicated servers only inside the Codex VM. Host builds
+and artifact checks do not count as gameplay verification. Record evidence for
+each target and the cases in rule 5 before changing that target's `verified`
+flag in [the release matrix](../scripts/release-matrix.json). A successful
+restart or command registration alone leaves the target in preview.
+Forge 1.16.5, 1.18.2, 1.19.2 and 1.20.1 must ship their matching resource
+pack metadata so the client can load the mod resources without warnings.
+
+Fabric 26.4.1 reads the hovered widget and unwraps its slot. Earlier Fabric
+versions read the hovered slot field directly.
+
+On Forge 1.7.10 and 1.12.2, authorize the command only for a real server player
+and search that sender's inventory. The vanilla permission-level check alone
+rejects non-operators on dedicated servers. Console and proxy senders cannot
+select another player.
+
 ## Development rules
 
 Follow [AGENTS.md](../AGENTS.md). The table order is the port and verification order. Keep the following requirements in every change.

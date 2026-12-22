@@ -30,5 +30,8 @@ tasks.register('verifyConfig', JavaExec) {
 }
 check.dependsOn verifyConfig
 sourceSets.main.java.srcDir modernFabric ? '../26.1.2' : '../' + project.name.split('-')[0]
-if (project.name.endsWith('-fabric')) sourceSets.main.java.srcDir '../fabric-shared'
+if (project.name.endsWith('-fabric')) {
+    sourceSets.main.java.srcDir '../fabric-shared'
+    if (project.name != '26.4.1-fabric') sourceSets.main.java.srcDir '../fabric-slot'
+}
 if (modernFabric) sourceSets.main.resources.srcDir '../fabric26-resources'

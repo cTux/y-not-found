@@ -24,7 +24,9 @@ public final class ForgePort {
         event.registerServerCommand(new CommandBase() {
             public String getCommandName() { return "ynotfound"; }
             public String getCommandUsage(ICommandSender sender) { return "/ynotfound <item>"; }
-            public int getRequiredPermissionLevel() { return 0; }
+            @Override public boolean canCommandSenderUseCommand(ICommandSender sender) {
+                return sender instanceof EntityPlayerMP;
+            }
             public void processCommand(ICommandSender sender, String[] args) {
                 if (args.length != 1) throw new WrongUsageException(getCommandUsage(sender));
                 EntityPlayerMP player = getCommandSenderAsPlayer(sender);

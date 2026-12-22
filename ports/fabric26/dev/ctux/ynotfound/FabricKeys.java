@@ -1,7 +1,5 @@
 package dev.ctux.ynotfound;
 
-import dev.ctux.ynotfound.mixin.SlotAccessor;
-
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
@@ -19,7 +17,7 @@ public final class FabricKeys implements ClientModInitializer {
             if (!(screen instanceof AbstractContainerScreen<?>)) return;
             ScreenKeyboardEvents.allowKeyPress(screen).register((current, key) -> {
                 if (!search.matches(key) || current.getFocused() instanceof EditBox) return true;
-                var slot = ((SlotAccessor) current).ynotfoundSlot();
+                var slot = HoveredSlot.read(current);
                 var connection = client.getConnection();
                 if (slot == null || !slot.hasItem() || connection == null) return true;
                 connection.sendCommand("ynotfound " + BuiltInRegistries.ITEM.getKey(slot.getItem().getItem()));

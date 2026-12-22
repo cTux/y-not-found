@@ -118,18 +118,34 @@ download against [the pinned checksums](scripts/pack-mods.json), runs Gradle
 verification and stages the installable JAR in `dist/`. Keep API JARs out of the mods folder.
 
 1. Write `releases/<modVersion>.md` using [1.0.0](releases/1.0.0.md) as a template.
-   Commit and push to main. Check the Build workflow.
+   Merge the notes through a PR. Check Build and Compatibility builds.
 2. Preview with `./scripts/deploy-changed.ps1 -Deploy -DryRun`. Without either
    switch the script only builds changed inputs. It uses the local pack when configured.
 3. Authenticate GitHub CLI, set `CURSEFORGE_TOKEN` and run
    `./scripts/deploy-changed.ps1 -Deploy` from a clean checkout of the published commit.
    Bash accepts `bash scripts/deploy-changed.sh --deploy` and `--dry-run`.
 
-The [release matrix](scripts/release-matrix.json) targets CurseForge and GitHub.
-After uploading, the script commits the release state and next patch version to main.
-If GitHub creation fails after CurseForge accepts the file, keep the local
-`.curse-<version>.json` receipt and retry from the same commit. If the tag already
-exists, inspect both destinations and finish any pending state push before retrying.
+The [release matrix](scripts/release-matrix.json) covers the original build and
+every target in [ports](ports/README.md). Use Java 21 for the main build and set
+`JAVA_HOME_21` and `JAVA_HOME_25` for the two port wrappers. Install the Java 8
+and 17 toolchains too. Run `python scripts/release.py` to build and check the set
+without uploading. Only use `dist/` for local testing until promotion.
+
+A full deployment stops before uploading if any port still needs gameplay
+verification. For a separately requested original-only release, use
+`-ProductionOnly` (`--production-only` in Bash). Never use that option as a
+fallback for a failed full release.
+
+The publisher records each CurseForge file ID locally before moving on to the
+next JAR. Keep `.curse-<version>.json` and `dist/` after an interruption. The publisher
+checks every staged checksum and skips rebuilding on retry. Check uncertain
+uploads on CurseForge before recording a missing ID or setting a confirmed
+unsent entry back to `"status": "ready"`. Retry from the same commit with identical files. If a GitHub tag
+or draft exists, inspect it before retrying. The publisher opens a release-state
+PR with the file IDs and next patch version. Check CI and reviews before merging.
+
+GitHub notes list each JAR with direct GitHub and CurseForge links. Discord uses
+the same list in a single embed and rejects missing, duplicate or pending assets.
 
 ### Discord announcements
 

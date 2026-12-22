@@ -6,5 +6,104 @@
     "modName": "y-not-found",
     "releaseType": "release",
     "curseProjectId": "1886690"
+  },
+  {
+    "id": "1.20.1-forge",
+    "loaderName": "Forge",
+    "minecraftVersion": "1.20.1",
+    "modName": "y-not-found",
+    "releaseType": "release",
+    "curseProjectId": "1886690",
+    "verified": false
+  },
+  {
+    "id": "1.21.1-fabric",
+    "loaderName": "Fabric",
+    "minecraftVersion": "1.21.1",
+    "modName": "y-not-found",
+    "releaseType": "release",
+    "curseProjectId": "1886690",
+    "verified": false
+  },
+  {
+    "id": "1.20.1-fabric",
+    "loaderName": "Fabric",
+    "minecraftVersion": "1.20.1",
+    "modName": "y-not-found",
+    "releaseType": "release",
+    "curseProjectId": "1886690",
+    "verified": false
+  },
+  {
+    "id": "26.1.2-neoforge",
+    "loaderName": "NeoForge",
+    "minecraftVersion": "26.1.2",
+    "modName": "y-not-found",
+    "releaseType": "release",
+    "curseProjectId": "1886690",
+    "verified": false
+  },
+  {
+    "id": "1.19.2-forge",
+    "loaderName": "Forge",
+    "minecraftVersion": "1.19.2",
+    "modName": "y-not-found",
+    "releaseType": "release",
+    "curseProjectId": "1886690",
+    "verified": false
+  },
+  {
+    "id": "1.18.2-forge",
+    "loaderName": "Forge",
+    "minecraftVersion": "1.18.2",
+    "modName": "y-not-found",
+    "releaseType": "release",
+    "curseProjectId": "1886690",
+    "verified": false
+  },
+  {
+    "id": "1.16.5-forge",
+    "loaderName": "Forge",
+    "minecraftVersion": "1.16.5",
+    "modName": "y-not-found",
+    "releaseType": "release",
+    "curseProjectId": "1886690",
+    "verified": false
+  },
+  {
+    "id": "1.12.2-forge",
+    "loaderName": "Forge",
+    "minecraftVersion": "1.12.2",
+    "modName": "y-not-found",
+    "releaseType": "release",
+    "curseProjectId": "1886690",
+    "verified": false
+  },
+  {
+    "id": "1.7.10-forge",
+    "loaderName": "Forge",
+    "minecraftVersion": "1.7.10",
+    "modName": "y-not-found",
+    "releaseType": "release",
+    "curseProjectId": "1886690",
+    "verified": false
+  },
+  {
+    "id": "26.3-fabric",
+    "loaderName": "Fabric",
+    "minecraftVersion": "26.3",
+    "modName": "y-not-found",
+    "releaseType": "release",
+    "curseProjectId": "1886690",
+    "verified": false
+  },
+  {
+    "id": "26.4.1-fabric",
+    "loaderName": "Fabric",
+    "minecraftVersion": "26.4.1",
+    "modName": "y-not-found",
+    "releaseType": "release",
+    "curseProjectId": "1886690",
+    "verified": false
   }
 ]
