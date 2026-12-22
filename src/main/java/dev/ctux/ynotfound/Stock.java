@@ -9,23 +9,20 @@ final class Stock {
 
     private record Source(Component label, int entityId, String dimension, BlockPos position, String playerName) {
         void appendTo(MutableComponent out) {
-            if (playerName != null) {
-                out.append(beamLink(Component.literal(playerName))).append(" (").append(label).append(")");
-                return;
-            }
             if (position == null) out.append("[").append(label).append("]");
-            else out.append(beamLink(label));
+            else out.append(beamLink(playerName == null ? label : Component.literal(playerName)));
         }
 
         private Component beamLink(Component text) {
             String command = "/" + LOCATE + " " + dimension + " " + position.getX() + " "
                 + position.getY() + " " + position.getZ();
-            var link = playerName == null ? Component.literal("[").append(text).append("]") : text.copy();
-            return link.withStyle(style -> style
+            var tooltip = Component.translatable("ynotfound.show_beam");
+            if (playerName != null) tooltip.append("\n").append(label);
+            tooltip.append("\n" + dimension + " " + position.toShortString());
+            return Component.literal("[").append(text).append("]").withStyle(style -> style
                 .withColor(0x79DEFF).withUnderlined(true)
                 .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, command))
-                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
-                    Component.translatable("ynotfound.show_beam").append("\n" + dimension + " " + position.toShortString()))));
+                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, tooltip)));
         }
     }
 
@@ -97,8 +94,7 @@ final class Stock {
             for (var entry : top) {
                 Hit hit = entry.getValue();
                 entry.getKey().appendTo(out.append("\n• "));
-                if (hit.stored > 0) out.append(entry.getKey().playerName != null ? quantity(hit.stored)
-                    : ": " + hit.stored + (fluid ? " mB" : ""));
+                if (hit.stored > 0) out.append(": " + hit.stored + (fluid ? " mB" : ""));
                 if (hit.placed > 0) out.append(" (" + hit.placed + " placed)");
             }
             if (hits.size() > 6) out.append("\n+ " + (hits.size()-6) + " other locations");

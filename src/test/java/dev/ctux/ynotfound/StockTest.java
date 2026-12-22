@@ -44,12 +44,13 @@ class StockTest {
             var message = result.message();
             var links = message.getSiblings().stream().filter(part -> part.getStyle().getClickEvent() != null).toList();
             assertEquals(3, links.size());
-            assertTrue(message.getString().contains("Alex (inventory)" + (fluid ? " 3 mB" : " ×3")));
-            assertTrue(message.getString().contains("Alex (equipment)"));
+            assertTrue(message.getString().contains("[Alex]: 3" + (fluid ? " mB" : "")));
+            assertTrue(message.getString().contains("[Alex]: 2"));
             for (var name : links.subList(1, 3)) {
-                assertEquals("Alex", name.getString());
+                assertEquals("[Alex]", name.getString());
                 assertTrue(name.getStyle().isUnderlined());
-                assertNotNull(name.getStyle().getHoverEvent());
+                var hover = name.getStyle().getHoverEvent().getValue(net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT);
+                assertTrue(hover.getString().contains(name == links.get(1) ? "inventory" : "equipment"));
                 assertEquals("/ynotfound:locate minecraft:overworld 0 0 0", name.getStyle().getClickEvent().getValue());
             }
             var link = links.getFirst();

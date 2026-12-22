@@ -25,10 +25,10 @@ Clay Bucket — 38 stored, 10 placed
 • [Barrel]: 23
 • [Barrel]: 6
 • [Barrel]: 5
-• cTux (inventory) ×4
+• [cTux]: 4
 ```
 
-Hover over a barrel name to see its dimension and coordinates. The barrels hold 34 buckets and cTux carries four. Click **cTux** to find the player, or click **[Barrel]** to find that barrel. The 10 placed blocks are counted separately.
+Hover over a barrel name to see its dimension and coordinates. The barrels hold 34 buckets and cTux carries four. Hover over **[cTux]** to see which inventory held the items. Click the name to mark the player’s position at search time, or click **[Barrel]** to find that barrel. The 10 placed blocks are counted separately.
 
 | Chat result | What it means |
 | --- | --- |
