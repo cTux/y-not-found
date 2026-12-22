@@ -130,3 +130,19 @@ After uploading, the script commits the release state and next patch version to 
 If GitHub creation fails after CurseForge accepts the file, keep the local
 `.curse-<version>.json` receipt and retry from the same commit. If the tag already
 exists, inspect both destinations and finish any pending state push before retrying.
+
+### Discord announcements
+
+Publishing a GitHub release or updating `.release-state.json` on main checks
+the source commit for a `discord/release-<version>` status. A successful status
+links to the message in #y-not-found. Both events share one delivery per tag.
+For a CurseForge-only upload, commit the file ID, source commit, version and
+JAR path in the release state with `releases/<version>.md` as in
+[1.0.1](releases/1.0.1.md). The announcement links directly to CurseForge.
+
+To recover a missed event, run **Announce release in Discord** on main with
+the tag (for example `release-1.0.1`). This works for GitHub releases and the
+latest recorded CurseForge-only version. If a delivery is pending, check the
+channel and workflow log first. Select **retry** only if the post is missing.
+If the post exists, restore the success status on the source commit with its
+message URL. A confirmed delivery is always skipped.

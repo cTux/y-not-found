@@ -11,3 +11,4 @@
 - Show online player matches as [Name]: amount with the source in the tooltip and a beam at the sampled position. Never link offline history.
 - Cache only completed, unskipped results for five seconds per requester and target. Recheck claims, provider, team, members, online state, stash access and settings. Bypass custom and regional claims. Clear affected entries on logout.
 - Track the port order, verification and limitations in [ports/README.md](ports/README.md).
+- Check Discord delivery on GitHub publication and changes to the release state on main. Use the recorded CurseForge file and versioned notes for CurseForge-only releases. Serialize by tag, skip confirmed deliveries and require a channel check before retrying uncertain sends.

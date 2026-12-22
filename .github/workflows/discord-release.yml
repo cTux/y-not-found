@@ -1,45 +1,74 @@
 name: Announce release in Discord
 
 on:
+  push:
+    branches: [main]
+    paths: ['.release-state.json']
   release:
     types: [published]
   workflow_dispatch:
     inputs:
       tag:
-        description: Published release tag to announce once
+        description: Release tag to check, including the latest CurseForge-only release
         required: true
         type: string
+      retry:
+        description: I checked Discord and an interrupted delivery is missing
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
-  announce:
+  resolve:
     if: >-
+      github.event_name == 'push' ||
       (github.event_name == 'release' && startsWith(github.event.release.tag_name, 'release-')) ||
       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.resolve.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v6
+        if: github.event_name == 'push'
+        with:
+          persist-credentials: false
+      - id: resolve
+        env:
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            TAG="release-$(jq -er '."1.21.1-neoforge".version' .release-state.json)"
+          fi
+          [[ "$TAG" =~ ^release-[0-9]+[.][0-9]+[.][0-9]+$ ]] || exit 1
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+  announce:
+    needs: resolve
+    concurrency: discord-${{ needs.resolve.outputs.tag }}
+    permissions:
+      contents: read
+      statuses: write
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ needs.resolve.outputs.tag }}
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: ${{ github.event.repository.default_branch }}
+          ref: ${{ github.event_name == 'push' && github.sha || github.event.repository.default_branch }}
           persist-credentials: false
-      - name: Prepare release and JAR links
+      - name: Check delivery and prepare release links
+        id: prepare
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.event.release.tag_name || inputs.tag }}
-        run: |
-          [[ "$TAG" =~ ^release-[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
-          for attempt in {1..12}; do
-            gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" > "$RUNNER_TEMP/release.json"
-            if jq -e 'any(.assets[]; .state == "uploaded" and (.name | endswith(".jar")))' "$RUNNER_TEMP/release.json" >/dev/null; then
-              break
-            fi
-            sleep 5
-          done
-          python3 scripts/discord-release.py < "$RUNNER_TEMP/release.json" > "$RUNNER_TEMP/message.json"
+          RETRY: ${{ inputs.retry }}
+        run: python3 scripts/discord-release.py "$TAG"
       - name: Post to the Y Not Found channel
+        if: steps.prepare.outputs.sha != ''
         env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ steps.prepare.outputs.sha }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_RELEASE_WEBHOOK_URL }}
         run: |
           set -euo pipefail
@@ -52,6 +81,10 @@ jobs:
               echo "Could not verify the target Discord channel. Nothing sent."
               exit 1
             }
+          status="repos/$GITHUB_REPOSITORY/statuses/$SHA"
+          gh api "$status" -f context="discord/$TAG" -f state=pending --silent
           response="$(curl -fsS -H 'Content-Type: application/json' --data-binary "@$RUNNER_TEMP/message.json" "$hook?wait=true")"
           id="$(jq -er --arg channel "$channel" 'select(.channel_id == $channel) | .id | strings | select(test("^[0-9]+$"))' <<<"$response")"
-          echo "Discord announcement complete: https://discord.com/channels/$guild/$channel/$id"
+          url="https://discord.com/channels/$guild/$channel/$id"
+          echo "Discord announcement complete: $url"
+          gh api "$status" -f context="discord/$TAG" -f state=success -f target_url="$url" --silent
